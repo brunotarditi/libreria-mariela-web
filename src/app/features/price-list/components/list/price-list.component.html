@@ -1,0 +1,159 @@
+<div class="price-list-page">
+  <div class="price-list-header">
+    <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+    <div class="header-row">
+      <div>
+        <app-title title="Lista de precios" icon="sell"></app-title>
+        <p class="subtitle">Definí el precio de venta de cada producto de forma manual o a partir del costo y su margen.</p>
+      </div>
+      <div class="coverage-badge" matTooltip="Cantidad de productos del catálogo que ya tienen un precio activo para vender.">
+        <mat-icon>check_circle_outline</mat-icon>
+        <span><strong>{{ productsWithPrice() }} de {{ products().length }}</strong> con precio vigente</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="price-form-card">
+    <div class="section-heading">
+      <div>
+        <h2>Publicar precio</h2>
+        <p>El precio publicado se aplica automáticamente en nuevas ventas y presupuestos.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="priceForm" (ngSubmit)="createPrice()" class="price-form">
+      <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+        <mat-label>Producto</mat-label>
+        <mat-select formControlName="product_id" required (selectionChange)="selectProduct($event.value)">
+          <mat-option [disabled]="true" class="add-option-mat">
+            <button type="button" class="add-option" (click)="$event.stopPropagation(); addProduct()">
+              <mat-icon class="add-icon">add_circle</mat-icon>
+              <span>+ Crear nuevo producto</span>
+            </button>
+          </mat-option>
+          @for (product of products(); track product.id) {
+            <mat-option [value]="product.id">
+              {{ product.name }}{{ product.sku ? ' · ' + product.sku : '' }}
+            </mat-option>
+          }
+        </mat-select>
+        <button mat-icon-button matIconSuffix type="button" (click)="$event.stopPropagation(); addProduct()"
+                matTooltip="Crear nuevo producto" class="btn-suffix-add">
+          <mat-icon>add_circle</mat-icon>
+        </button>
+        @if (priceForm.controls.product_id.hasError('required')) {
+          <mat-error>Seleccioná un producto</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+        <mat-label>Costo de referencia</mat-label>
+        <span matTextPrefix class="currency-prefix">$</span>
+        <input matInput type="number" min="0" step="0.01" formControlName="cost" placeholder="0,00">
+        <mat-icon
+          matIconSuffix
+          class="field-info-icon"
+          matTooltip="Opcional. Lo que te cobró el proveedor. Si dejás el precio final vacío, se calcula automáticamente sumando el margen del producto."
+        >info_outline</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+        <mat-label>Precio final de venta</mat-label>
+        <span matTextPrefix class="currency-prefix">$</span>
+        <input matInput type="number" min="0.01" step="0.01" formControlName="price" placeholder="Automático si queda vacío">
+        <mat-icon
+          matIconSuffix
+          class="field-info-icon"
+          matTooltip="El precio al público en el mostrador. Podés escribir el monto exacto que elijas o dejarlo vacío para calcularlo desde el costo."
+        >info_outline</mat-icon>
+        @if (priceForm.controls.price.invalid && (priceForm.controls.price.touched || priceForm.controls.price.dirty)) {
+          <mat-error>Ingresá un precio mayor que 0</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" class="submit-button"
+              [disabled]="!canSubmitPrice()">
+        @if (isSaving()) {
+          <mat-spinner diameter="20"></mat-spinner>
+        } @else {
+          <mat-icon>publish</mat-icon>
+        }
+        Publicar precio
+      </button>
+
+      @if (selectedProduct()) {
+        <div class="price-suggestion">
+          @if (liveSuggestedPrice(); as suggested) {
+            <mat-icon>calculate</mat-icon>
+            <span>
+              Con margen del <strong>{{ selectedProduct()?.profit_margin }}%</strong> el precio sugerido es
+              <strong>{{ suggested | currency:'ARS':'symbol':'1.2-2' }}</strong>.
+              Podés publicar ese valor o escribir el precio final que prefieras.
+            </span>
+          } @else {
+            <mat-icon>info_outline</mat-icon>
+            <span>
+              Ingresá el precio final de venta directamente, o cargá un costo de referencia para calcularlo con el margen del
+              <strong>{{ selectedProduct()?.profit_margin }}%</strong>.
+            </span>
+          }
+        </div>
+      }
+    </form>
+
+    @if (products().length === 0 && !isLoading()) {
+      <p class="form-hint">Primero necesitás crear al menos un producto.</p>
+    }
+  </mat-card>
+
+  <mat-card class="history-card">
+    <div class="section-heading history-heading">
+      <div>
+        <h2>Historial de precios</h2>
+        <p>Cada publicación reemplaza el precio vigente y conserva el registro anterior.</p>
+      </div>
+      <button mat-stroked-button type="button" (click)="loadData()" [disabled]="isLoading()">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="38"></mat-spinner>
+        <span>Cargando precios...</span>
+      </div>
+    } @else if (prices().length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="numeric">Costo ref.</th>
+              <th class="numeric">Precio de venta</th>
+              <th>Vigente desde</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of prices(); track entry.ID ?? entry.id ?? $index) {
+              <tr>
+                <td>{{ productName(entry) }}</td>
+                <td class="numeric">{{ (entry.cost || 0) > 0 ? (entry.cost | currency:'ARS':'symbol':'1.2-2') : '—' }}</td>
+                <td class="numeric"><strong>{{ entry.price | currency:'ARS':'symbol':'1.2-2' }}</strong></td>
+                <td>{{ effectiveAt(entry) | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td><span class="status-chip" [ngClass]="priceStatusClass(entry)">{{ priceStatus(entry) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <mat-icon>sell</mat-icon>
+        <h3>Aún no hay precios publicados</h3>
+        <p>Publicá un precio para habilitar la venta del producto en el POS.</p>
+      </div>
+    }
+  </mat-card>
+</div>

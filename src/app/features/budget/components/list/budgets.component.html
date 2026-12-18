@@ -17,9 +17,9 @@
     <mat-form-field appearance="outline" class="search-field">
       <mat-label>Buscar presupuesto</mat-label>
       <input matInput [(ngModel)]="searchTerm" placeholder="Buscar por cliente o concepto...">
-      <mat-icon matPrefix class="search-icon">search</mat-icon>
+      <mat-icon matIconPrefix class="search-icon">search</mat-icon>
       @if (searchTerm()) {
-        <button mat-icon-button matSuffix (click)="searchTerm.set('')" matTooltip="Limpiar búsqueda">
+        <button mat-icon-button matIconSuffix (click)="searchTerm.set('')" matTooltip="Limpiar búsqueda">
           <mat-icon>close</mat-icon>
         </button>
       }

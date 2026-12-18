@@ -25,13 +25,13 @@
     </div>
     <div class="quick-actions-grid">
       <a mat-flat-button class="action-btn btn-primary-action" routerLink="/products/detail/create">
-        <mat-icon>add</mat-icon> Nuevo Producto
+        <mat-icon>add</mat-icon> Nuevo producto
       </a>
       <a mat-stroked-button class="action-btn" routerLink="/suppliers/detail/create">
-        <mat-icon>local_shipping</mat-icon> Registrar Proveedor
+        <mat-icon>local_shipping</mat-icon> Registrar proveedor
       </a>
       <a mat-stroked-button class="action-btn" routerLink="/customers/detail/create">
-        <mat-icon>person_add</mat-icon> Nuevo Cliente
+        <mat-icon>person_add</mat-icon> Nuevo cliente
       </a>
       <a mat-stroked-button class="action-btn" routerLink="/brands">
         <mat-icon>local_offer</mat-icon> Marcas
@@ -48,7 +48,7 @@
           <mat-icon>insights</mat-icon>
         </div>
         <div>
-          <h3 class="analytics-title">Distribución y Métricas del Negocio</h3>
+          <h3 class="analytics-title">Métricas del negocio</h3>
           <p class="analytics-subtitle">Composición en tiempo real del catálogo y actividad</p>
         </div>
       </div>
@@ -151,8 +151,8 @@
 
               <div class="bar-track">
                 <div class="bar-fill" 
-                     [style.width.%]="item.percentage" 
-                     [style.background]="'linear-gradient(90deg, ' + item.color + ', ' + item.color + 'dd)'">
+                      [style.width.%]="item.percentage" 
+                      [style.background]="'linear-gradient(90deg, ' + item.color + ', ' + item.color + 'dd)'">
                 </div>
               </div>
             </div>
@@ -207,7 +207,7 @@
         </p>
         @if (activeTab() !== 'activities') {
           <a mat-flat-button class="action-btn btn-primary-action" routerLink="/products/detail/create">
-            <mat-icon>add</mat-icon> Crear Primer Producto
+            <mat-icon>add</mat-icon> Crear producto
           </a>
         }
       </div>

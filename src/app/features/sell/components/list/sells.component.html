@@ -1,0 +1,213 @@
+<div class="sells-page">
+  <div class="sells-header-section">
+    <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+    <div class="header-content">
+      <div>
+        <app-title title="Ventas registradas" icon="point_of_sale"></app-title>
+        <p class="subtitle">Registra ventas y consulta el historial. El cobro se procesa fuera del sistema.</p>
+      </div>
+      <div class="header-actions">
+        <button mat-flat-button color="primary" class="btn-create-sale" (click)="goToCreate()">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Nueva venta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon-wrapper revenue">
+        <mat-icon>attach_money</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Total de ventas registradas</span>
+        <span class="kpi-value">{{ totalRevenue() | currency:'ARS':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon-wrapper transactions">
+        <mat-icon>receipt</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Ventas totales</span>
+        <span class="kpi-value">{{ totalTransactions() }} ventas</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon-wrapper units">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Unidades vendidas</span>
+        <span class="kpi-value">{{ totalItemsSold() }} unidades</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon-wrapper average">
+        <mat-icon>trending_up</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Ticket promedio</span>
+        <span class="kpi-value">{{ averageTicket() | currency:'ARS':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <mat-card class="table-card">
+    <div class="table-controls">
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matIconPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="searchTerm" placeholder="Buscar por cliente, producto o SKU...">
+        @if (searchTerm()) {
+          <button matIconSuffix mat-icon-button aria-label="Limpiar búsqueda" (click)="searchTerm.set('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <div class="table-actions">
+        <button mat-stroked-button (click)="loadSells()" [disabled]="isLoading()" matTooltip="Refrescar lista" class="btn-refresh">
+          <mat-icon [class.spinning]="isLoading()">refresh</mat-icon>
+          Actualizar
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Cargando historial de ventas...</p>
+      </div>
+    } @else {
+      <!-- Table Content -->
+      <div class="table-responsive">
+        @if (filteredSells().length > 0) {
+          <table mat-table [dataSource]="filteredSells()" class="sales-table">
+
+            <!-- ID Column -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef class="col-id">#ID</th>
+              <td mat-cell *matCellDef="let element" class="col-id">
+                <span class="badge-id">#{{ element.id || element.ID }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Date Column -->
+            <ng-container matColumnDef="created_at">
+              <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="date-cell">
+                  <mat-icon class="cell-icon">event</mat-icon>
+                  <span>{{ (element.created_at || element.CreatedAt) | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Customer Column -->
+            <ng-container matColumnDef="customer">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="customer-cell">
+                  <div class="customer-avatar">
+                    <mat-icon>person</mat-icon>
+                  </div>
+                  <div class="customer-details">
+                    <span class="customer-name">{{ element.customer?.name || 'Consumidor final' }}</span>
+                    @if (element.customer?.contact_info) {
+                      <span class="customer-cuit">{{ element.customer.contact_info }}</span>
+                    }
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Product Column -->
+            <ng-container matColumnDef="product">
+              <th mat-header-cell *matHeaderCellDef>Productos</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="product-cell">
+                  <span class="product-name">{{ productSummary(element) }}</span>
+                  @if (firstSku(element); as sku) {
+                    <span class="product-sku">SKU: {{ sku }}</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Payment Method Column -->
+            <ng-container matColumnDef="payment_method">
+              <th mat-header-cell *matHeaderCellDef>Pago</th>
+              <td mat-cell *matCellDef="let element">
+                {{ paymentMethodLabel(element.payment_method) }}
+              </td>
+            </ng-container>
+
+            <!-- Quantity Column -->
+            <ng-container matColumnDef="quantity">
+              <th mat-header-cell *matHeaderCellDef class="text-center">Unidades</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                <span class="qty-badge">{{ sellUnits(element) }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Total Column -->
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef class="text-right">Total</th>
+              <td mat-cell *matCellDef="let element" class="text-right total-cell">
+                <strong>{{ sellTotal(element) | currency:'ARS':'symbol':'1.2-2' }}</strong>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="text-center">Acciones</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="deleteSell(element)"
+                  [disabled]="isDeleting() === (element.id || element.ID)"
+                  matTooltip="Anular venta y restaurar stock"
+                  aria-label="Anular venta"
+                >
+                  @if (isDeleting() === (element.id || element.ID)) {
+                    <mat-spinner diameter="20"></mat-spinner>
+                  } @else {
+                    <mat-icon>delete_outline</mat-icon>
+                  }
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="sale-row"></tr>
+          </table>
+        } @else {
+          <!-- Empty State -->
+          <div class="empty-state">
+            <div class="empty-icon-circle">
+              <mat-icon>shopping_cart_checkout</mat-icon>
+            </div>
+            <h3>No se encontraron ventas</h3>
+            @if (searchTerm()) {
+              <p>No hay ventas que coincidan con la búsqueda "{{ searchTerm() }}".</p>
+            } @else {
+              <p>Aún no hay ventas registradas en el sistema. Registrá la primera desde el punto de venta.</p>
+            }
+            <button mat-flat-button color="primary" class="btn-create-sale" (click)="goToCreate()">
+              <mat-icon>add_shopping_cart</mat-icon>
+              Registrar venta
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </mat-card>
+</div>

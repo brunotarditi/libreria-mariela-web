@@ -235,6 +235,15 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-secondary);
+  align-items: center;
+}
+
+.header-row .col-subtotal,
+.header-row .col-actions {
+  height: auto;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
 }
 
 .col-product {
@@ -244,12 +253,11 @@
 }
 
 .product-picker {
-  margin-top: -6px;
+  margin-top: 6px;
 }
 
 .catalog-select {
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .col-qty,
@@ -265,8 +273,7 @@
   font-weight: 500;
   color: var(--text-secondary);
   font-size: 14px;
-  padding-right: 8px;
-  margin-left: 2px;
+  margin-right: 4px;
   user-select: none;
 }
 

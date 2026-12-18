@@ -8,7 +8,7 @@ import { MenuComponent } from '@shared/components/menu/menu.component';
 import { Item } from '@shared/models/item';
 import { StorageService } from '@shared/services/storage.service';
 import { Router } from '@angular/router';
-import { ALLOWED_ROLES } from '@core/constants/constants';
+import { ALLOWED_ROLES, ROLES } from '@core/constants/constants';
 
 
 @Component({
@@ -55,6 +55,12 @@ export class SidebarComponent implements OnInit {
           allowedRoles: ALLOWED_ROLES
         },
         {
+          name: 'Lista de precios',
+          icon: 'sell',
+          route: '/prices',
+          allowedRoles: [ROLES.OWNER, ROLES.ADMIN]
+        },
+        {
           name: 'Marcas',
           icon: 'local_offer',
           route: '/brands',
@@ -86,6 +92,18 @@ export class SidebarComponent implements OnInit {
           allowedRoles: ALLOWED_ROLES
         },
       ]
+    },
+    {
+      name: 'Ventas',
+      icon: 'point_of_sale',
+      route: '/sells',
+      allowedRoles: ALLOWED_ROLES
+    },
+    {
+      name: 'Compras',
+      icon: 'inventory',
+      route: '/purchases',
+      allowedRoles: [ROLES.OWNER, ROLES.ADMIN]
     },
     {
       name: 'Presupuestos',

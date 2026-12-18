@@ -64,6 +64,12 @@ export const routes: Routes = [
         data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
       },
       {
+        path: 'prices',
+        loadComponent: () => import('./features/price-list/components/list/price-list.component').then(c => c.PriceListComponent),
+        canActivate: [authGuard, roleGuard],
+        data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
+      },
+      {
         path: 'suppliers',
         loadComponent: () => import('./features/supplier/components/list/suppliers.component').then(c => c.SuppliersComponent),
         canActivate: [authGuard, roleGuard],
@@ -100,6 +106,25 @@ export const routes: Routes = [
         loadComponent: () => import('./features/budget/components/create/budget-create.component').then(c => c.BudgetCreateComponent),
         canActivate: [authGuard, roleGuard],
         canDeactivate: [pendingChangesGuard],
+        data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
+      },
+      {
+        path: 'sells',
+        loadComponent: () => import('./features/sell/components/list/sells.component').then(c => c.SellsComponent),
+        canActivate: [authGuard, roleGuard],
+        data: { roles: ALLOWED_ROLES }
+      },
+      {
+        path: 'sells/create',
+        loadComponent: () => import('./features/sell/components/create/sell-create.component').then(c => c.SellCreateComponent),
+        canActivate: [authGuard, roleGuard],
+        canDeactivate: [pendingChangesGuard],
+        data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
+      },
+      {
+        path: 'purchases',
+        loadComponent: () => import('./features/purchase/components/list/purchases.component').then(c => c.PurchasesComponent),
+        canActivate: [authGuard, roleGuard],
         data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
       },
     ]

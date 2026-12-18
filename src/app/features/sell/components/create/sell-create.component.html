@@ -1,0 +1,386 @@
+<div class="pos-page">
+  <div class="pos-header-section">
+    <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+    <div class="header-content">
+      <div>
+        <div class="title-with-back">
+          <button mat-icon-button type="button" class="btn-back-nav" (click)="goBack()"
+                  matTooltip="Volver a ventas" aria-label="Volver a ventas">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <app-title title="Punto de venta (POS)" icon="point_of_sale"></app-title>
+        </div>
+        <p class="subtitle">Registra la venta y actualiza el stock. El cobro se gestiona fuera del sistema.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoadingCatalog()) {
+    <div class="catalog-loading">
+      <mat-spinner diameter="42"></mat-spinner>
+      <p>Cargando productos, costos y existencias...</p>
+    </div>
+  }
+
+    @if (!isLoadingCatalog()) {
+      <div class="pos-layout">
+        <!-- LEFT COLUMN: Product & Customer Picker -->
+        <div class="pos-left-panel">
+
+          <!-- 1. Customer Section -->
+          <mat-card class="pos-card customer-card">
+            <div class="card-section-heading">
+              <div class="card-section-title">
+                <mat-icon>person</mat-icon>
+                <span>Cliente</span>
+              </div>
+              <button mat-stroked-button type="button" class="inline-add-button" (click)="toggleCustomerForm()">
+                <mat-icon>{{ isCustomerFormOpen() ? 'close' : 'person_add' }}</mat-icon>
+                {{ isCustomerFormOpen() ? 'Cancelar' : 'Agregar cliente' }}
+              </button>
+            </div>
+
+            <form [formGroup]="builderForm">
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                <mat-label>Cliente</mat-label>
+                <mat-select formControlName="customer_id" placeholder="Consumidor final">
+                  <mat-option [value]="null">Consumidor final</mat-option>
+                  @for (cust of customers(); track $index) {
+                    <mat-option [value]="cust.ID">
+                      {{ cust.name }} {{ cust.contact_info ? '• ' + cust.contact_info : '' }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic" style="margin-top: 12px;">
+                <mat-label>Forma de pago</mat-label>
+                <mat-select formControlName="payment_method">
+                  @for (pm of paymentMethods; track $index) {
+                    <mat-option [value]="pm.value">
+                      {{ pm.label }}
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-icon
+                  matIconSuffix
+                  matTooltip="Solo informativo para tu control. El cobro se gestiona fuera del sistema."
+                  style="font-size: 18px; width: 18px; height: 18px; color: var(--text-secondary); cursor: help;"
+                >info_outline</mat-icon>
+              </mat-form-field>
+            </form>
+            
+            @if (isCustomerFormOpen()) {
+                <form [formGroup]="customerForm" (ngSubmit)="createCustomer()" class="quick-create-form">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Nombre del cliente</mat-label>
+                    <input matInput formControlName="name" maxlength="65" required>
+                    @if(customerForm.controls.name.hasError('required')){
+                      <mat-error>Ingresá el nombre</mat-error>
+                    }
+
+                    @if(customerForm.controls.name.hasError('maxlength')){
+                      <mat-error>Máximo 65 caracteres</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Información de contacto</mat-label>
+                    <input matInput formControlName="contact_info" maxlength="255" placeholder="Teléfono o correo" required>
+                    @if (customerForm.controls.contact_info.hasError('required')) {
+                      <mat-error>Ingresá un contacto</mat-error>
+                    }
+                    @if (customerForm.controls.contact_info.hasError('maxlength')) {
+                      <mat-error>Máximo 255 caracteres</mat-error>
+                    }
+                  </mat-form-field>
+                  <button mat-flat-button color="primary" type="submit" class="inline-save-button"
+                          [disabled]="customerForm.invalid || isSavingCustomer()">
+
+                          @if (isSavingCustomer()) {
+                            <mat-spinner diameter="18"></mat-spinner>
+                          }
+
+                          @if (isSavingCustomer()) {
+                            <mat-icon>person_add</mat-icon>
+                          }
+                    Guardar cliente
+                  </button>
+                </form>
+            }
+            
+
+            <!-- Quick Customer Chips -->
+            @if (customers().length > 0) {
+              <div class="frequent-customers">
+                <span class="chips-label">Acceso rápido:</span>
+                <div class="chips-list">
+                  @for (cust of customers().slice(0, 4); track $index) {
+                    <button type="button" class="cust-chip" [class.active]="selectedCustomerId() === cust.ID" (click)="selectCustomer(cust)">
+                      {{ cust.name }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </mat-card>
+
+          <!-- 2. Product Picker Section -->
+          <mat-card class="pos-card product-card">
+            <div class="card-section-title">
+              <mat-icon>add_shopping_cart</mat-icon>
+              <span>Añadir producto al ticket</span>
+            </div>
+
+            <form [formGroup]="builderForm" class="product-form">
+              <mat-form-field appearance="outline" hideRequiredMarker class="w-100" subscriptSizing="dynamic">
+                <mat-label>Producto</mat-label>
+                <mat-select formControlName="product_id" placeholder="Seleccioná por nombre o código">
+                  @for (prod of products(); track $index) {
+                    <mat-option [value]="prod.id">
+                      {{ prod.name }} {{ prod.sku ? '• SKU: ' + prod.sku : '' }}{{ !productPrices.has(prod.id) ? ' · Sin precio vigente' : '' }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Selected Product Info Banner -->
+              @if (selectedProduct()) {
+                <div class="selected-product-box">
+                  <div class="product-main-meta">
+                    <h4 class="product-title">{{ selectedProduct()?.name }}</h4>
+                    <div class="product-badges">
+                      @if (selectedProduct()?.brand_name) {
+                        <span class="meta-tag">{{ selectedProduct()?.brand_name }}</span>
+                      }
+
+                      @if (selectedProduct()?.category_name) {
+                        <span class="meta-tag">{{ selectedProduct()?.category_name }}</span>
+                      }
+
+                      @if (selectedProduct()?.sku) {
+                        <span class="meta-tag sku">SKU: {{ selectedProduct()?.sku }}</span>
+                      }
+                    </div>
+                  </div>
+  
+                  <div class="product-metrics-grid">
+                    <div class="metric-item">
+                      <span class="metric-label">Precio de lista vigente</span>
+                      @if (selectedProductPrice() > 0) {
+                        <span class="metric-price">{{ selectedProductPrice() | currency:'ARS':'symbol':'1.2-2' }}</span>
+                      }
+                      @if (selectedProductPrice() <= 0) {
+                        <span class="price-unavailable">Sin precio vigente</span>
+                      }
+                    </div>
+  
+                    <div class="metric-item">
+                      <span class="metric-label">Stock disponible</span>
+                      <div class="stock-badge" [ngClass]="{
+                        'in-stock': selectedProductStock() > 5,
+                        'low-stock': selectedProductStock() > 0 && selectedProductStock() <= 5,
+                        'out-stock': selectedProductStock() <= 0
+                      }">
+                      @if (selectedProductStock() > 5) {
+                        <mat-icon>check_circle</mat-icon>
+                      }
+                      @if (selectedProductStock() > 0 && selectedProductStock() <= 5) {
+                        <mat-icon>warning</mat-icon>
+                      }
+                      @if (selectedProductStock() <= 0) {
+                        <mat-icon>block</mat-icon>
+                      }
+                        <span>
+                          {{ selectedProductStock() > 0 ? selectedProductStock() + (selectedProductStock() === 1 ? ' unidad' : ' unidades') : 'Sin stock' }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+  
+                  <!-- Quantity & Add Controls -->
+                  <div class="add-controls-row">
+                    <div class="quantity-stepper">
+                      <button type="button" mat-icon-button class="stepper-btn" (click)="decrementBuilderQty()"
+                        [disabled]="selectedProductStock() <= 0 || builderForm.get('quantity')?.value <= 1">
+                        <mat-icon>remove</mat-icon>
+                      </button>
+                      <input type="number" class="stepper-input" formControlName="quantity" min="1"
+                        [max]="selectedProductStock()" [readonly]="selectedProductStock() <= 0"/>
+
+                      <button type="button" mat-icon-button class="stepper-btn" (click)="incrementBuilderQty()"
+                        [disabled]="selectedProductStock() <= 0 || builderForm.get('quantity')?.value >= selectedProductStock()">
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+  
+                    <div class="subtotal-preview">
+                      <span class="subtotal-label">Subtotal:</span>
+                      <span class="subtotal-val">
+                        {{ ((builderForm.get('quantity')?.value || 0) * selectedProductPrice()) | currency:'ARS':'symbol':'1.2-2' }}
+                      </span>
+                    </div>
+  
+                    <button type="button" mat-flat-button color="primary" class="btn-add-item" (click)="addItemToCart()" [disabled]="selectedProductStock() <= 0 || selectedProductPrice() <= 0 || (builderForm.get('quantity')?.value || 0) <= 0">
+                      <mat-icon>add_shopping_cart</mat-icon>
+                      Añadir al ticket
+                    </button>
+                  </div>
+                </div>
+
+              }
+            </form>
+          </mat-card>
+
+        </div>
+
+    
+    
+
+        <!-- RIGHT COLUMN: Interactive Ticket / Checkout -->
+        <div class="pos-right-panel">
+          <mat-card class="ticket-card">
+
+            <!-- Ticket Header -->
+            <div class="ticket-header">
+              <div class="ticket-header-title">
+                <mat-icon>receipt</mat-icon>
+                <h3>Ticket de venta</h3>
+              </div>
+              <span class="ticket-item-count">{{ cartTotalUnits() }} {{ cartTotalUnits() === 1 ? 'unidad' : 'unidades' }}</span>
+            </div>
+
+            <!-- Ticket Items Scroll Area -->
+            <div class="ticket-items-container">
+              @if(cartItems().length === 0){
+                <div class="empty-ticket">
+                  <mat-icon class="empty-ticket-icon">shopping_bag</mat-icon>
+                  <p class="empty-ticket-title">Ticket vacío</p>
+                  <p class="empty-ticket-sub">Seleccioná productos y agregalos para ver el total de la venta.</p>
+                </div>
+              }
+              
+              @if(cartItems().length > 0){
+                <div class="cart-items-list">
+                  @for (item of cartItems(); track $index; let i = $index) {
+                    <div class="ticket-item-row">
+                      <div class="item-info">
+                        <span class="item-name">{{ item.product_name }}</span>
+                        <div class="item-meta">
+                          <span class="item-unit-price">{{ item.unit_price | currency:'ARS':'symbol':'1.2-2' }} por unidad</span>
+                          @if(item.product_sku){
+                            <span class="item-sku">• SKU: {{ item.product_sku }}</span>
+                          }
+                        </div>
+                      </div>
+    
+                      <!-- Quantity Controls in Cart -->
+                      <div class="item-qty-controls">
+                        <button
+                          type="button"
+                          mat-icon-button
+                          class="btn-mini-stepper"
+                          (click)="updateCartItemQty(i, -1)"
+                          matTooltip="Disminuir"
+                        >
+                          <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="item-qty-text">{{ item.quantity }}</span>
+                        <button
+                          type="button"
+                          mat-icon-button
+                          class="btn-mini-stepper"
+                          (click)="updateCartItemQty(i, 1)"
+                          matTooltip="Aumentar"
+                        >
+                          <mat-icon>add</mat-icon>
+                        </button>
+                      </div>
+    
+                      <!-- Subtotal & Delete -->
+                      <div class="item-subtotal-actions">
+                        <span class="item-subtotal">{{ item.subtotal | currency:'ARS':'symbol':'1.2-2' }}</span>
+                        <button
+                          type="button"
+                          mat-icon-button
+                          color="warn"
+                          class="btn-delete-item"
+                          (click)="removeItemFromCart(i)"
+                          matTooltip="Eliminar del ticket"
+                        >
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="checkout-note">
+              <mat-icon>info</mat-icon>
+              <span>El sistema registra la venta; el cobro se realiza por separado.</span>
+            </div>
+
+            <!-- Ticket Summary Footer -->
+            <div class="ticket-footer">
+              <div class="summary-line total-line">
+                <span class="total-label">Total de la venta</span>
+                <span class="total-amount">{{ cartTotal() | currency:'ARS':'symbol':'1.2-2' }}</span>
+              </div>
+
+              <!-- Cash Change Calculator (only for cash payments) -->
+              @if(isCashPayment() && cartTotal() > 0){
+                <div class="cash-change-box">
+                  <mat-form-field appearance="outline" floatLabel="always" class="cash-input-field" subscriptSizing="dynamic">
+                    <mat-label>Paga con (efectivo)</mat-label>
+                    <span matTextPrefix class="cash-prefix">$</span>
+                    <input
+                      matInput
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0,00"
+                      [value]="cashReceived() ?? ''"
+                      (input)="onCashReceivedChange($any($event.target).value)"
+                    >
+                  </mat-form-field>
+                  
+                  @if(cashChange() !== null){
+                    <div class="cash-change-result" [class.insufficient]="(cashChange() ?? 0) < 0">
+                      <span class="cash-change-label">{{ (cashChange() ?? 0) >= 0 ? 'Vuelto' : 'Faltan' }}</span>
+                      <strong class="cash-change-amount">
+                        {{ ((cashChange() ?? 0) >= 0 ? (cashChange() ?? 0) : -(cashChange() ?? 0)) | currency:'ARS':'symbol':'1.2-2' }}
+                      </strong>
+                    </div>
+                  }
+                </div>
+              }
+
+              <button
+                type="button"
+                mat-flat-button
+                color="primary"
+                class="btn-confirm-checkout"
+                (click)="confirmSale()"
+                [disabled]="!canSubmit()"
+              >
+                @if(isSubmitting()){
+                  <span class="checkout-button-content">
+                    <mat-spinner diameter="22"></mat-spinner>
+                    <span>Finalizando venta...</span>
+                  </span>
+                }
+                @if(!isSubmitting()){
+                  <span class="checkout-button-content">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Finalizar venta</span>
+                  </span>
+                }
+              </button>
+            </div>
+          </mat-card>
+        </div>
+    </div>
+  }
+</div>

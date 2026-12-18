@@ -5,7 +5,7 @@
     <button mat-icon-button class="btn-back-nav" (click)="goBack()" matTooltip="Volver (Esc)" aria-label="Volver">
       <mat-icon>arrow_back</mat-icon>
     </button>
-    <app-title title="Nuevo Presupuesto" icon="receipt_long"></app-title>
+    <app-title title="Nuevo presupuesto" icon="receipt_long"></app-title>
   </div>
 
   <div class="header-actions">
@@ -28,15 +28,15 @@
   <mat-card class="budget-card">
     <mat-card-title class="card-title">
       <mat-icon class="card-title-icon">person</mat-icon>
-      <span>Datos del Cliente y Presupuesto</span>
+      <span>Datos del cliente y presupuesto</span>
     </mat-card-title>
     <mat-card-content class="card-content-grid">
       <!-- Client Selector / Input -->
       <div class="field-col">
-        <mat-form-field appearance="outline" class="w100">
-          <mat-label>Nombre del Cliente</mat-label>
+        <mat-form-field appearance="outline" hideRequiredMarker class="w100">
+          <mat-label>Nombre del cliente</mat-label>
           <input matInput formControlName="client_name" placeholder="Ej. Juan Pérez o Escuela Pompeya" required>
-          <mat-icon matPrefix class="field-icon">badge</mat-icon>
+          <mat-icon matIconPrefix class="field-icon">badge</mat-icon>
           @if (budgetForm.get('client_name')?.hasError('required') && budgetForm.get('client_name')?.touched) {
             <mat-error>El cliente es <strong>requerido</strong></mat-error>
           }
@@ -59,9 +59,9 @@
       <!-- Description / Purpose -->
       <div class="field-col">
         <mat-form-field appearance="outline" class="w100">
-          <mat-label>Descripción o Concepto (opcional)</mat-label>
+          <mat-label>Descripción o concepto</mat-label>
           <input matInput formControlName="description" placeholder="Ej. Lista escolar 1er grado / Materiales de oficina">
-          <mat-icon matPrefix class="field-icon">notes</mat-icon>
+          <mat-icon matIconPrefix class="field-icon">notes</mat-icon>
         </mat-form-field>
       </div>
     </mat-card-content>
@@ -72,7 +72,7 @@
     <div class="items-header">
       <div class="items-title-group">
         <mat-icon class="card-title-icon">format_list_bulleted</mat-icon>
-        <span class="card-title-text">Artículos del Presupuesto</span>
+        <span class="card-title-text">Artículos del presupuesto</span>
         <span class="badge-count">{{ items.length }} ítem{{ items.length > 1 ? 's' : '' }}</span>
       </div>
 
@@ -85,9 +85,9 @@
     <div class="items-list" formArrayName="items">
       <!-- Column headers -->
       <div class="item-row header-row">
-        <span class="col-product">Producto / Concepto</span>
+        <span class="col-product">Producto / concepto</span>
         <span class="col-qty">Cantidad</span>
-        <span class="col-price">Precio Unitario</span>
+        <span class="col-price">Precio unitario</span>
         <span class="col-subtotal">Subtotal</span>
         <span class="col-actions"></span>
       </div>
@@ -96,7 +96,7 @@
         <div class="item-row" [formGroupName]="i">
           <!-- Product Name / Catalog Selector -->
           <div class="col-product">
-            <mat-form-field appearance="outline" class="w100 no-subscript">
+            <mat-form-field appearance="outline" hideRequiredMarker class="w100 no-subscript">
               <mat-label>Nombre del artículo</mat-label>
               <input matInput formControlName="product_name" placeholder="Ej. Cuaderno Rivadavia A4" required>
             </mat-form-field>
@@ -104,13 +104,16 @@
             <!-- Quick pick from catalog dropdown if products exist -->
             @if (products().length > 0) {
               <div class="product-picker">
-                <mat-select placeholder="Elegir del catálogo" (selectionChange)="onProductSelect(i, $event)" class="catalog-select">
-                  @for (prod of products(); track prod.id) {
-                    <mat-option [value]="prod.id">
-                      {{ prod.name }} ({{ prod.category_name || 'Catálogo' }})
-                    </mat-option>
-                  }
-                </mat-select>
+                <mat-form-field appearance="outline" class="w100 no-subscript" subscriptSizing="dynamic">
+                  <mat-label>Elegir del catálogo</mat-label>
+                  <mat-select (selectionChange)="onProductSelect(i, $event)" class="catalog-select">
+                    @for (prod of products(); track prod.id) {
+                      <mat-option [value]="prod.id">
+                        {{ prod.name }} ({{ prod.category_name || 'Catálogo' }})
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
               </div>
             }
           </div>
@@ -125,7 +128,7 @@
           <!-- Unit Price -->
           <div class="col-price">
             <mat-form-field appearance="outline" class="w100 no-subscript">
-              <span matPrefix class="prefix-currency">$ &nbsp;</span>
+              <span matTextPrefix class="prefix-currency">$</span>
               <input matInput type="number" formControlName="unit_price" min="0" step="50" required>
             </mat-form-field>
           </div>
@@ -152,7 +155,7 @@
       <div class="summary-stats">
         <div class="stat-box">
           <span class="stat-label">Artículos totales:</span>
-          <span class="stat-value">{{ itemsCount() }} u.</span>
+          <span class="stat-value">{{ itemsCount() }} {{ itemsCount() === 1 ? 'unidad' : 'unidades' }}</span>
         </div>
         <div class="stat-box">
           <span class="stat-label">Líneas de presupuesto:</span>
@@ -161,7 +164,7 @@
       </div>
 
       <div class="total-box">
-        <span class="total-label">Total Presupuestado:</span>
+        <span class="total-label">Total presupuestado:</span>
         <span class="total-amount">$ {{ totalAmount() | number:'1.2-2' }}</span>
       </div>
     </div>

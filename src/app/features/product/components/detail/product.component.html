@@ -77,6 +77,7 @@
         <mat-form-field class="w100" appearance="outline">
           <mat-label>Margen de ganancia (%)</mat-label>
           <input type="number" matInput formControlName="profitMargin" placeholder="Ej. 20">
+          <mat-hint>Se aplica al costo unitario de compra para calcular el precio sugerido.</mat-hint>
             @if(profitMargin.hasError('required') && profitMargin.touched) {
               <mat-error>
                 El margen de ganancia es <strong>requerido</strong>
@@ -105,7 +106,7 @@
               <mat-option [value]="cat.ID">{{cat.name}}</mat-option>
             }
           </mat-select>
-          <button mat-icon-button matSuffix type="button" (click)="$event.stopPropagation(); addCategory()" matTooltip="Crear nueva categoría" class="btn-suffix-add">
+          <button mat-icon-button matIconSuffix type="button" (click)="$event.stopPropagation(); addCategory()" matTooltip="Crear nueva categoría" class="btn-suffix-add">
             <mat-icon>add_circle</mat-icon>
           </button>
           @if(category.hasError('required') && category.touched) {
@@ -130,7 +131,7 @@
               <mat-option [value]="b.ID">{{b.name}}</mat-option>
             }
           </mat-select>
-          <button mat-icon-button matSuffix type="button" (click)="$event.stopPropagation(); addBrand()" matTooltip="Crear nueva marca" class="btn-suffix-add">
+          <button mat-icon-button matIconSuffix type="button" (click)="$event.stopPropagation(); addBrand()" matTooltip="Crear nueva marca" class="btn-suffix-add">
             <mat-icon>add_circle</mat-icon>
           </button>
           @if(brand.hasError('required') && brand.touched) {

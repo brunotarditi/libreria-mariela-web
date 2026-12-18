@@ -26,6 +26,7 @@ import { ProductService } from '@features/product/service/product.service';
 import { ProductData } from '@features/product/model/product';
 import { CustomerService } from '@features/customer/services/customer.service';
 import { Customer } from '@features/customer/model/customer';
+import { PriceListService } from '@features/price-list/services/price-list.service';
 
 @Component({
   selector: 'app-budget-create',
@@ -55,6 +56,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
   private readonly budgetService = inject(BudgetService);
   private readonly productService = inject(ProductService);
   private readonly customerService = inject(CustomerService);
+  private readonly priceListService = inject(PriceListService);
 
   readonly isSubmitting = signal<boolean>(false);
   readonly isDownloadingPdf = signal<boolean>(false);
@@ -102,17 +104,14 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
     });
 
     // Load prices from backend price lists
-    this.productService.getPrices().subscribe({
+    this.priceListService.getAll().subscribe({
       next: (prices) => {
         if (Array.isArray(prices)) {
-          prices.forEach((item: any) => {
-            if (item && item.product_id && (item.is_active === undefined || item.is_active)) {
-              this.productPrices.set(item.product_id, Number(item.price) || 0);
-            }
-          });
+          const currentPrices = this.priceListService.currentPricesByProduct(prices);
+          currentPrices.forEach((entry, productId) => this.productPrices.set(productId, entry.price));
         }
       },
-      error: () => console.warn('Could not load price lists for products')
+      error: (err) => console.error('Could not load price lists for products', err)
     });
   }
 

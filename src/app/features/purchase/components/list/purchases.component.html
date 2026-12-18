@@ -1,0 +1,223 @@
+<div class="purchases-page">
+  <div class="purchases-header">
+    <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+    <div>
+      <app-title title="Compras e inventario" icon="inventory"></app-title>
+      <p class="subtitle">Registra ingresos de mercadería y consulta el historial de compras.</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <mat-card class="summary-card">
+      <mat-icon>inventory_2</mat-icon>
+      <div>
+        <span class="summary-label">Unidades ingresadas</span>
+        <strong>{{ totalUnits() }} unidades</strong>
+      </div>
+    </mat-card>
+    <mat-card class="summary-card">
+      <mat-icon>payments</mat-icon>
+      <div>
+        <span class="summary-label">Total comprado</span>
+        <strong>{{ totalCost() | currency:'ARS':'symbol':'1.2-2' }}</strong>
+      </div>
+    </mat-card>
+  </div>
+
+  <mat-card class="purchase-form-card">
+    <div class="section-heading">
+      <div>
+        <h2>Registrar compra</h2>
+        <p>El ingreso se suma al stock del producto seleccionado.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="purchaseForm" (ngSubmit)="registerPurchase()" class="purchase-form">
+      <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+        <mat-label>Producto</mat-label>
+        <mat-select formControlName="product_id" required>
+          <mat-option [disabled]="true" class="add-option-mat">
+            <button type="button" class="add-option" (click)="$event.stopPropagation(); addProduct()">
+              <mat-icon class="add-icon">add_circle</mat-icon>
+              <span>+ Crear nuevo producto</span>
+            </button>
+          </mat-option>
+          @for (product of products(); track product.id) {
+            <mat-option [value]="product.id">
+              {{ product.name }}{{ product.sku ? ' · ' + product.sku : '' }}
+            </mat-option>
+          }
+        </mat-select>
+        <button mat-icon-button matIconSuffix type="button" (click)="$event.stopPropagation(); addProduct()"
+                matTooltip="Crear nuevo producto" class="btn-suffix-add">
+          <mat-icon>add_circle</mat-icon>
+        </button>
+        @if (purchaseForm.controls.product_id.hasError('required')) {
+          <mat-error>Seleccioná un producto</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+        <mat-label>Proveedor</mat-label>
+        <mat-select formControlName="supplier_id" required>
+          <mat-option [disabled]="true" class="add-option-mat">
+            <button type="button" class="add-option" (click)="$event.stopPropagation(); addSupplier()">
+              <mat-icon class="add-icon">add_circle</mat-icon>
+              <span>+ Crear nuevo proveedor</span>
+            </button>
+          </mat-option>
+          @for (supplier of suppliers(); track supplier.ID) {
+            <mat-option [value]="supplier.ID">
+              {{ supplier.name }}
+            </mat-option>
+          }
+        </mat-select>
+        <button mat-icon-button matIconSuffix type="button" (click)="$event.stopPropagation(); addSupplier()"
+                matTooltip="Crear nuevo proveedor" class="btn-suffix-add">
+          <mat-icon>add_circle</mat-icon>
+        </button>
+        @if (purchaseForm.controls.supplier_id.hasError('required')) {
+          <mat-error>Seleccioná un proveedor</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always" hideRequiredMarker subscriptSizing="dynamic">
+        <mat-label>Costo unitario</mat-label>
+        <span matTextPrefix class="currency-prefix">$</span>
+        <input matInput type="number" min="0.01" step="0.01" formControlName="cost" required placeholder="0,00">
+        @if (purchaseForm.controls.cost.invalid) {
+          <mat-error>Ingresá un costo mayor que 0</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+        <mat-label>Unidades</mat-label>
+        <input matInput type="number" min="1" step="1" formControlName="quantity" required>
+        @if (purchaseForm.controls.quantity.invalid) {
+          <mat-error>Ingresá una cantidad mayor que 0</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+        <mat-label>Precio de venta</mat-label>
+        <span matTextPrefix class="currency-prefix">$</span>
+        <input matInput type="number" min="0.01" step="0.01" formControlName="sale_price"
+               placeholder="Vacío para mantener el actual">
+        <mat-icon
+          matIconSuffix
+          class="field-info-icon"
+          matTooltip="Opcional. Si ingresás un precio acá, se actualiza el precio de venta vigente en el mismo paso. Si lo dejás vacío, se mantiene el precio actual."
+        >info_outline</mat-icon>
+        @if (suggestedSalePricePreview(); as suggested) {
+          <mat-hint>Sugerido con margen: {{ suggested | currency:'ARS':'symbol':'1.2-2' }}</mat-hint>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Forma de pago</mat-label>
+        <mat-select formControlName="payment_method">
+          @for (pm of paymentMethods; track pm.value) {
+            <mat-option [value]="pm.value">
+              {{ pm.label }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-icon
+          matIconSuffix
+          class="field-info-icon"
+          matTooltip="Solo informativo para tu control. El pago al proveedor se realiza fuera del sistema."
+        >info_outline</mat-icon>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" class="submit-button" [disabled]="purchaseForm.invalid || isSaving()">
+        @if (isSaving()) {
+          <mat-spinner diameter="20"></mat-spinner>
+        } @else {
+          <mat-icon>add_shopping_cart</mat-icon>
+        }
+        Registrar ingreso
+      </button>
+    </form>
+
+    @if (products().length === 0 || suppliers().length === 0) {
+      <p class="form-hint">Para registrar compras necesitás al menos un producto y un proveedor.</p>
+    }
+  </mat-card>
+
+  <mat-card class="history-card">
+    <div class="section-heading history-heading">
+      <div>
+        <h2>Historial de compras</h2>
+        <p>Las anulaciones revierten el stock, no se permiten si la mercadería ya fue consumida.</p>
+      </div>
+      <button mat-stroked-button type="button" (click)="loadData()" [disabled]="isLoading()" matTooltip="Actualizar historial">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="38"></mat-spinner>
+        <span>Cargando compras...</span>
+      </div>
+    } @else if (purchases().length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Compra</th>
+              <th>Fecha</th>
+              <th>Productos</th>
+              <th>Proveedor</th>
+              <th>Pago</th>
+              <th class="numeric">Unidades</th>
+              <th class="numeric">Costo unit.</th>
+              <th class="numeric">Total</th>
+              <th class="actions-heading">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (purchase of purchases(); track purchaseId(purchase) ?? $index) {
+              <tr>
+                <td><span class="id-badge">#{{ purchaseId(purchase) }}</span></td>
+                <td>{{ (purchase.created_at || purchase.CreatedAt) | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ productSummary(purchase) }}</td>
+                <td>{{ supplierName(purchase) }}</td>
+                <td>{{ paymentMethodLabel(purchase.payment_method) }}</td>
+                <td class="numeric">{{ purchaseUnits(purchase) }} unidades</td>
+                <td class="numeric">
+                  @if (unitCostSummary(purchase) !== null) {
+                    {{ unitCostSummary(purchase) | currency:'ARS':'symbol':'1.2-2' }}
+                  } @else {
+                    Varios
+                  }
+                </td>
+                <td class="numeric"><strong>{{ purchaseTotal(purchase) | currency:'ARS':'symbol':'1.2-2' }}</strong></td>
+                <td class="actions-cell">
+                  <button mat-icon-button color="warn" type="button"
+                          [disabled]="deletingId() === purchaseId(purchase)"
+                          (click)="cancelPurchase(purchase)"
+                          matTooltip="Anular compra y revertir stock"
+                          aria-label="Anular compra">
+                    @if (deletingId() === purchaseId(purchase)) {
+                      <mat-spinner diameter="20"></mat-spinner>
+                    } @else {
+                      <mat-icon>delete_outline</mat-icon>
+                    }
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <mat-icon>inventory</mat-icon>
+        <h3>Aún no hay compras</h3>
+        <p>Registrá el primer ingreso para actualizar el stock.</p>
+      </div>
+    }
+  </mat-card>
+</div>
