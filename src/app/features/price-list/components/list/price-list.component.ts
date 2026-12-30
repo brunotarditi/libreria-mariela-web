@@ -25,6 +25,7 @@ import { DialogFormComponent } from '@shared/components/dialog/form/dialog-form.
 import { TitleComponent } from '@shared/components/title/title.component';
 import { FieldControlConfig } from '@shared/models/dialog';
 import { SnackBarService } from '@shared/services/snackbar.service';
+import { extractApiError } from '@shared/utils/error.utils';
 import { CreatePriceListEntry, PriceListEntry } from '../../models/price-list';
 import { PriceListService } from '../../services/price-list.service';
 
@@ -132,8 +133,7 @@ export class PriceListComponent implements OnInit {
         this.purchases.set(purchases || []);
         this.isLoading.set(false);
       },
-      error: (err) => {
-        console.error('No se pudieron cargar los productos y precios:', err);
+      error: () => {
         this.snackBar.showSnackBar('No se pudieron cargar los productos y precios', 'error-snackbar', 3500, 'end', 'top');
         this.isLoading.set(false);
       }
@@ -236,7 +236,7 @@ export class PriceListComponent implements OnInit {
           this.snackBar.showSnackBar(`Producto "${created.name}" creado`, 'success-snackbar', 3000, 'end', 'top');
         },
         error: (err) => {
-          const message = err?.error?.error || 'No se pudo crear el producto';
+          const message = extractApiError(err, 'No se pudo crear el producto');
           this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
         }
       });
@@ -289,7 +289,7 @@ export class PriceListComponent implements OnInit {
       },
       error: (err) => {
         this.isSaving.set(false);
-        const message = err?.error?.error || 'No se pudo publicar el precio';
+        const message = extractApiError(err, 'No se pudo publicar el precio');
         this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
       }
     });

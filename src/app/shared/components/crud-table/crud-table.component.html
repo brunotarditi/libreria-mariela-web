@@ -3,7 +3,7 @@
 <div class="header-grid">
   <div class="header-actions-left">
     <button mat-fab extended (click)="onCreate()" [disabled]="!permission()" matTooltip="Nuevo registro (Presiona N)">
-      <mat-icon>add</mat-icon>Nuevos <kbd class="kbd-badge-light">N</kbd>
+      <mat-icon>add</mat-icon>Nuevo <kbd class="kbd-badge-light">N</kbd>
     </button>
     <button mat-stroked-button class="btn-table-action" [matMenuTriggerFor]="exportMenu" [disabled]="dataSource.data.length === 0" matTooltip="Exportar registros">
       <mat-icon>download</mat-icon> Exportar
@@ -42,7 +42,7 @@
     </mat-menu>
   </div>
 
-  <mat-form-field class="search">
+  <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
     <mat-label>{{ searchLabel() }}</mat-label>
     <input matInput (keyup)="applyFilter($event)" [placeholder]="searchPlaceholder()" #input>
   </mat-form-field>

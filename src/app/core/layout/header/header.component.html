@@ -23,9 +23,19 @@
       <mat-icon [matBadge]="notificationService.unreadCount()"
                 [matBadgeHidden]="notificationService.unreadCount() === 0"
                 matBadgeColor="warn"
-                matBadgeSize="small">
+                matBadgeSize="small"
+                aria-hidden="false">
         notifications
       </mat-icon>
+    </button>
+
+    <button mat-icon-button
+            type="button"
+            class="btn-help-guide"
+            (click)="openHelpGuide()"
+            aria-label="Guía paso a paso de esta pantalla"
+            matTooltip="Guía paso a paso de esta pantalla">
+      <mat-icon>help_outline</mat-icon>
     </button>
 
     <mat-menu #notifMenu="matMenu" class="notification-menu-panel" xPosition="before">
@@ -80,10 +90,39 @@
       </div>
     </mat-menu>
 
-    <img [src]="authService.userPicture() || 'assets/img/profile.png'"
-         (error)="onAvatarError($event)"
-         [alt]="authService.userName()"
-         [title]="authService.userName()"
-         class="user-avatar">
+    <button type="button"
+            class="profile-trigger"
+            [matMenuTriggerFor]="profileMenu"
+            aria-label="Abrir menú de perfil">
+      <img [src]="authService.userPicture() || 'assets/img/profile.png'"
+           (error)="onAvatarError($event)"
+           [alt]="authService.userName()"
+           [title]="authService.userName()"
+           class="user-avatar">
+    </button>
+
+    <mat-menu #profileMenu="matMenu" class="profile-menu-panel" xPosition="before">
+      <div class="profile-menu-header" (click)="$event.stopPropagation()">
+        <strong>{{ authService.userName() }}</strong>
+        @if (authService.userEmail()) {
+          <span>{{ authService.userEmail() }}</span>
+        }
+        <small>{{ roleLabel() }}</small>
+      </div>
+      <button mat-menu-item routerLink="/profile">
+        <mat-icon>account_circle</mat-icon>
+        <span>Mi perfil</span>
+      </button>
+      @if (authService.hasAnyRole([ROLES.OWNER, ROLES.ADMIN])) {
+        <button mat-menu-item routerLink="/settings">
+          <mat-icon>settings</mat-icon>
+          <span>Configuración</span>
+        </button>
+      }
+      <button mat-menu-item (click)="logOut()">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </mat-menu>
   </div>
 </div>

@@ -1,0 +1,125 @@
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.settings-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.settings-heading p,
+.card-heading p {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.settings-heading > button {
+  flex: 0 0 auto;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-card {
+  padding: 20px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--panel-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 11px;
+  background: rgba(35, 155, 167, 0.12);
+  color: var(--primary-color);
+}
+
+.card-heading h2 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 16px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.settings-grid mat-form-field {
+  width: 100%;
+}
+
+.settings-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+.save-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.save-actions button {
+  min-width: 190px;
+  min-height: 44px;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 650px) {
+  .settings-heading {
+    flex-direction: column;
+  }
+
+  .settings-heading > button {
+    align-self: flex-end;
+  }
+
+  .settings-card {
+    padding: 16px;
+  }
+
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-grid .full-width {
+    grid-column: auto;
+  }
+
+  .save-actions button {
+    width: 100%;
+  }
+}

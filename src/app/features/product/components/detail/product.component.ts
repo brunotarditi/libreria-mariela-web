@@ -26,6 +26,8 @@ import { DialogFormComponent } from '@shared/components/dialog/form/dialog-form.
 import { TitleComponent } from '@shared/components/title/title.component';
 import { FieldControlConfig } from '@shared/models/dialog';
 import { SnackBarService } from '@shared/services/snackbar.service';
+import { SettingsService } from '@features/settings/services/settings.service';
+import { extractApiError } from '@shared/utils/error.utils';
 
 @Component({
   selector: 'app-product',
@@ -64,6 +66,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
   private categoryService = inject(CategoryService);
   private brandService = inject(BrandService);
   private productService = inject(ProductService);
+  private settingsService = inject(SettingsService);
 
   productForm = this.formBuilder.group({
     name: ['', [Validators.required, Validators.maxLength(65)]],
@@ -103,21 +106,20 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
     return this.productForm.get('brand') as FormControl;
   }
 
-  private getErrorMessage(err: any, fallback: string): string {
-    if (!err) return fallback;
-    if (typeof err === 'string') return err;
-    if (err.error) {
-      if (typeof err.error === 'string') return err.error;
-      if (err.error.error && typeof err.error.error === 'string') return err.error.error;
-      if (err.error.message && typeof err.error.message === 'string') return err.error.message;
-    }
-    return err.message || fallback;
-  }
-
   ngOnInit() {
     this.loadCategories();
     this.loadBrands();
     this.productId = this.route.snapshot.params['id'];
+    if (this.productId === 'create') {
+      this.settingsService.getSettings().subscribe({
+        next: settings => {
+          if (!this.profitMargin.dirty) {
+            this.profitMargin.patchValue(String(settings.default_profit_margin ?? 0));
+          }
+        },
+        error: () => {}
+      });
+    }
     if (this.productId !== 'create' && this.productId) {
       this.productService.getById(+this.productId).subscribe({
         next: (res) => {
@@ -133,7 +135,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
           });
         },
         error: (err) => {
-          const msg = this.getErrorMessage(err, 'No se pudo cargar el producto');
+          const msg = extractApiError(err, 'No se pudo cargar el producto');
           this.snackBarService.showSnackBar(`Error al cargar el producto: ${msg}`, 'error-snackbar', 3000, 'end', 'top');
         }
       });
@@ -144,7 +146,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
     this.categoryService.getAll().subscribe({
       next: (res) => this.categories = res,
       error: (err) => {
-        const msg = this.getErrorMessage(err, 'No se pudieron cargar las categorías');
+        const msg = extractApiError(err, 'No se pudieron cargar las categorías');
         this.snackBarService.showSnackBar(`Error al cargar las categorías: ${msg}`, 'error-snackbar', 3000, 'end', 'top');
       }
     });
@@ -154,7 +156,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
     this.brandService.getAll().subscribe({
       next: (res) => this.brands = res,
       error: (err) => {
-        const msg = this.getErrorMessage(err, 'No se pudieron cargar las marcas');
+        const msg = extractApiError(err, 'No se pudieron cargar las marcas');
         this.snackBarService.showSnackBar(`Error al cargar las marcas: ${msg}`, 'error-snackbar', 3000, 'end', 'top');
       }
     });
@@ -199,7 +201,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          const msg = this.getErrorMessage(err, 'No se pudo actualizar el producto');
+          const msg = extractApiError(err, 'No se pudo actualizar el producto');
           this.snackBarService.showSnackBar(`Error al actualizar el producto: ${msg}`, 'error-snackbar', 3500, 'end', 'top');
         }
       });
@@ -213,7 +215,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          const msg = this.getErrorMessage(err, 'No se pudo crear el producto');
+          const msg = extractApiError(err, 'No se pudo crear el producto');
           this.snackBarService.showSnackBar(`Error al crear el producto: ${msg}`, 'error-snackbar', 3500, 'end', 'top');
         }
       });
@@ -241,7 +243,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
             this.snackBarService.showSnackBar('Categoría creada con éxito', 'success-snackbar', 3000, 'end', 'top');
           },
           error: (err) => {
-            const msg = this.getErrorMessage(err, 'No se pudo crear la categoría');
+            const msg = extractApiError(err, 'No se pudo crear la categoría');
             this.snackBarService.showSnackBar(`Error al crear la categoría: ${msg}`, 'error-snackbar', 3000, 'end', 'top');
           }
         });
@@ -270,7 +272,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
             this.snackBarService.showSnackBar('Marca creada con éxito', 'success-snackbar', 3000, 'end', 'top');
           },
           error: (err) => {
-            const msg = this.getErrorMessage(err, 'No se pudo crear la marca');
+            const msg = extractApiError(err, 'No se pudo crear la marca');
             this.snackBarService.showSnackBar(`Error al crear la marca: ${msg}`, 'error-snackbar', 3000, 'end', 'top');
           }
         });
@@ -289,7 +291,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
     this.productService.importExcel(this.selectedFile).subscribe({
       next: (res: any) => this.message = res.message,
       error: (err) => {
-        const msg = this.getErrorMessage(err, 'Error al importar excel');
+        const msg = extractApiError(err, 'Error al importar excel');
         this.snackBarService.showSnackBar(msg, 'error-snackbar', 3500, 'end', 'top');
       }
     });
@@ -306,7 +308,7 @@ export class ProductComponent implements OnInit, ComponentCanDeactivate {
         URL.revokeObjectURL(objectUrl);
       },
       error: (err) => {
-        const msg = this.getErrorMessage(err, 'Error al exportar modelo');
+        const msg = extractApiError(err, 'Error al exportar modelo');
         this.snackBarService.showSnackBar(msg, 'error-snackbar', 3500, 'end', 'top');
       }
     });

@@ -6,21 +6,26 @@
 }
 
 .container {
-    display: flex;
-    justify-content: center;
-    margin: 10px;
-    padding: 5px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  padding: 0 5px;
 }
 
 .card-form {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 5px auto;
-  padding: 30px;
+  padding: 24px;
 }
 
 .btn-container {
   display: flex;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -45,16 +50,39 @@
 
 .form {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 5px auto;
-  padding: 5px;
+  padding: 0;
   background-color: var(--panel-color);
   box-shadow: none;
 }
 
 .w100 {
-    width: 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin: 6px 0;
+    padding: 0;
+  }
+
+  .card-form {
+    padding: 14px;
+  }
+
+  .card-form mat-card-content {
+    padding: 0;
+  }
+
+  .title {
+    font-size: 18px;
+  }
 }
 
 .btn-save {

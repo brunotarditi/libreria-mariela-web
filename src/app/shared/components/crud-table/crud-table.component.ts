@@ -227,8 +227,7 @@ export class CrudTableComponent<T = any> {
         link.remove();
         window.URL.revokeObjectURL(downloadUrl);
       },
-      error: (err) => {
-        console.error('Error al exportar Excel desde API, exportando a CSV:', err);
+      error: () => {
         this.exportToCsv();
       }
     });

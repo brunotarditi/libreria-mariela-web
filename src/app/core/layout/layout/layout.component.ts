@@ -6,7 +6,9 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '@core/layout/header/header.component';
 import { SidebarComponent } from '@core/layout/sidebar/sidebar.component';
 import { LoadingService } from '@core/services/loading.service';
+import { HelpGuideService } from '@core/services/help-guide.service';
 import { GlobalSearchComponent } from '@shared/components/global-search/global-search.component';
+import { HelpTourOverlayComponent } from '@shared/components/help-tour-overlay/help-tour-overlay.component';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -18,13 +20,15 @@ import { filter } from 'rxjs/operators';
     MatProgressBarModule,
     SidebarComponent,
     HeaderComponent,
-    GlobalSearchComponent
+    GlobalSearchComponent,
+    HelpTourOverlayComponent
   ],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.css'
 })
 export class LayoutComponent implements OnInit {
   loadingService = inject(LoadingService);
+  private helpGuideService = inject(HelpGuideService);
   private router = inject(Router);
 
   isOpen: boolean = true;
@@ -32,13 +36,15 @@ export class LayoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.checkScreenSize();
+    this.helpGuideService.maybeOpenFirstVisitGuide(this.router.url);
 
     this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
         if (typeof window !== 'undefined' && window.innerWidth <= 1000 && this.isOpen) {
           this.toggle(false);
         }
+        this.helpGuideService.maybeOpenFirstVisitGuide(event.urlAfterRedirects);
       });
   }
 

@@ -13,16 +13,16 @@ export class StorageService {
   set(key: string, data: any): void {
     try {
       sessionStorage.setItem(key, JSON.stringify(data));
-    } catch (e) {
-      console.log(e);
+    } catch {
+      // Ignore storage write errors
     }
   }
 
   get(key: string): any {
     try {
       return JSON.parse(sessionStorage.getItem(key)!);
-    } catch (e) {
-      console.log(e);
+    } catch {
+      // Ignore storage write errors
     }
   }
 

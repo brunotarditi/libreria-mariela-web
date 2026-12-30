@@ -41,8 +41,8 @@
               </button>
             </div>
 
-            <form [formGroup]="builderForm">
-              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <form [formGroup]="builderForm" style="display: flex; flex-direction: column; gap: 14px;">
+              <mat-form-field appearance="outline" floatLabel="always" class="w-100" subscriptSizing="dynamic">
                 <mat-label>Cliente</mat-label>
                 <mat-select formControlName="customer_id" placeholder="Consumidor final">
                   <mat-option [value]="null">Consumidor final</mat-option>
@@ -54,7 +54,7 @@
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic" style="margin-top: 12px;">
+              <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
                 <mat-label>Forma de pago</mat-label>
                 <mat-select formControlName="payment_method">
                   @for (pm of paymentMethods; track $index) {

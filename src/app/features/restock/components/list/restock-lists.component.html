@@ -1,0 +1,207 @@
+<div class="restock-page">
+  <div class="restock-header">
+    <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+    <div class="title-row">
+      <div>
+        <app-title title="Lista de reposición" icon="checklist"></app-title>
+        <p class="subtitle">Organizá los productos que necesitás reponer y convertí los seleccionados en compra.</p>
+      </div>
+      <button mat-flat-button color="primary" type="button" (click)="startCreating()" [disabled]="isCreating()">
+        <mat-icon>add</mat-icon>
+        Nueva lista
+      </button>
+    </div>
+  </div>
+
+  <mat-button-toggle-group class="status-filter" [value]="filterStatus()" (change)="setFilter($event.value)" aria-label="Filtrar listas">
+    <mat-button-toggle value="open">Abiertas</mat-button-toggle>
+    <mat-button-toggle value="completed">Completadas</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <div class="restock-layout">
+    <mat-card class="lists-card">
+      <div class="lists-heading">
+        <h2>Mis listas</h2>
+        <button mat-icon-button type="button" (click)="loadLists()" [disabled]="isLoading()" matTooltip="Actualizar listas" aria-label="Actualizar listas">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+
+      @if (isLoading()) {
+        <div class="loading-state"><mat-spinner diameter="32"></mat-spinner><span>Cargando listas...</span></div>
+      } @else if (lists().length > 0) {
+        <div class="list-options">
+          @for (list of lists(); track listId(list) ?? $index) {
+            <button type="button" class="list-option" [class.selected]="listId(selectedList() || {}) === listId(list)" (click)="selectList(list)">
+              <span class="list-option-icon"><mat-icon>checklist</mat-icon></span>
+              <span class="list-option-content">
+                <strong>{{ list.title }}</strong>
+                <small>{{ list.items.length || 0 }} ítems · {{ supplierName(list) }}</small>
+              </span>
+              <mat-icon class="list-option-arrow">chevron_right</mat-icon>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="empty-list-state">
+          <mat-icon>inventory</mat-icon>
+          <strong>No hay listas {{ filterStatus() === 'open' ? 'abiertas' : 'completadas' }}</strong>
+          <span>Creá una lista para empezar a organizar la reposición.</span>
+        </div>
+      }
+    </mat-card>
+
+    <section class="list-detail">
+      @if (isCreating()) {
+        <mat-card class="detail-card">
+          <div class="detail-heading">
+            <div>
+              <span class="eyebrow">Nueva lista</span>
+              <h2>Crear lista de reposición</h2>
+              <p>Elegí un nombre y, si querés, asigná un proveedor.</p>
+            </div>
+            <button mat-icon-button type="button" (click)="cancelCreating()" matTooltip="Cancelar" aria-label="Cancelar">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          <form [formGroup]="form" (ngSubmit)="submitForm()" class="create-form">
+            <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+              <mat-label>Nombre de la lista</mat-label>
+              <input matInput formControlName="title" required maxlength="100" placeholder="Ej.: Reposición semanal">
+              @if (form.controls.title.hasError('required')) {
+                <mat-error>Ingresá un nombre para la lista</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+              <mat-label>Proveedor (opcional)</mat-label>
+              <mat-select formControlName="supplier_id">
+                @for (supplier of suppliers(); track supplier.ID) {
+                  <mat-option [value]="supplier.ID">{{ supplier.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="cancelCreating()">Cancelar</button>
+              <button mat-flat-button color="primary" type="submit" [disabled]="isSaving()">
+                @if (isSaving()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>add</mat-icon> }
+                Crear lista
+              </button>
+            </div>
+          </form>
+        </mat-card>
+      } @else if (selectedList(); as list) {
+        <mat-card class="detail-card">
+          <div class="detail-heading">
+            <div>
+              <span class="eyebrow">{{ list.status === 'completed' ? 'Completada' : 'Lista abierta' }}</span>
+              <h2>{{ list.title }}</h2>
+              <p>{{ supplierName(list) }} · {{ selectedItems().length }} ítems</p>
+            </div>
+            <button mat-icon-button color="warn" type="button" (click)="deleteList()" [disabled]="deletingId() === listId(list)" matTooltip="Eliminar lista" aria-label="Eliminar lista">
+              @if (deletingId() === listId(list)) { <mat-spinner diameter="20"></mat-spinner> } @else { <mat-icon>delete_outline</mat-icon> }
+            </button>
+          </div>
+
+          @if (list.status !== 'completed') {
+            <form [formGroup]="form" (ngSubmit)="submitForm()" class="quick-add-form">
+              <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="source-field">
+                <mat-label>Tipo de ítem</mat-label>
+                <mat-select formControlName="item_source">
+                  <mat-option value="catalog">Producto del catálogo</mat-option>
+                  <mat-option value="text">Texto libre</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              @if (form.controls.item_source.value === 'catalog') {
+                <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="product-field">
+                  <mat-label>Producto</mat-label>
+                  <mat-select formControlName="product_id">
+                    @for (product of products(); track product.id) {
+                      <mat-option [value]="product.id">{{ product.name }}{{ product.sku ? ' · ' + product.sku : '' }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              } @else {
+                <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="product-field">
+                  <mat-label>Descripción</mat-label>
+                  <input matInput formControlName="free_text" maxlength="150" placeholder="Escribí el ítem">
+                </mat-form-field>
+              }
+
+              <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="quantity-field">
+                <mat-label>Cantidad</mat-label>
+                <input matInput type="number" min="1" step="1" formControlName="quantity" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline" floatLabel="always" hideRequiredMarker subscriptSizing="dynamic" class="cost-field">
+                <mat-label>Costo unitario</mat-label>
+                <span matTextPrefix class="currency-prefix">$</span>
+                <input matInput type="number" min="0" step="0.01" formControlName="estimated_cost" placeholder="0,00">
+              </mat-form-field>
+              <button mat-flat-button color="primary" type="submit" class="add-item-button" [disabled]="isSaving()">
+                @if (isSaving()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>add</mat-icon> }
+                Agregar
+              </button>
+            </form>
+
+            <div class="detail-actions">
+              <button mat-stroked-button type="button" (click)="addLowStock()" [disabled]="isLoadingLowStock() || isSaving()">
+                @if (isLoadingLowStock()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>warning_amber</mat-icon> }
+                Traer stock bajo
+              </button>
+              <button mat-flat-button color="primary" type="button" (click)="convertToPurchase()" [disabled]="checkedCount() === 0 || isConverting()">
+                @if (isConverting()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>shopping_cart_checkout</mat-icon> }
+                Convertir tildados en compra
+                @if (checkedCount() > 0) { <span class="count-pill">{{ checkedCount() }}</span> }
+              </button>
+            </div>
+          }
+
+          @if (selectedItems().length > 0) {
+            <div class="items-list">
+              @for (item of selectedItems(); track itemId(item) ?? $index) {
+                <article class="restock-item" [class.item-checked]="isChecked(item)">
+                  <mat-checkbox [checked]="isChecked(item)" (change)="toggleItem(item, $event.checked)" [disabled]="!itemId(item) || isSaving() || list.status === 'completed'" [aria-label]="'Marcar ' + itemName(item)">
+                  </mat-checkbox>
+                  <div class="item-info">
+                    <strong>{{ itemName(item) }}</strong>
+                    <span class="item-badge" [class.catalog-badge]="item.product_id">
+                      {{ item.product_id ? 'Catálogo' : 'Texto libre' }}
+                    </span>
+                  </div>
+                  <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="item-quantity">
+                    <mat-label>Cantidad</mat-label>
+                    <input #quantityInput matInput type="number" min="1" step="1" [value]="item.quantity" (blur)="updateItem(item, 'quantity', quantityInput.value)" [disabled]="isSaving() || list.status === 'completed'">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" floatLabel="always" hideRequiredMarker subscriptSizing="dynamic" class="item-cost">
+                    <mat-label>Costo unitario</mat-label>
+                    <span matTextPrefix class="currency-prefix">$</span>
+                    <input #costInput matInput type="number" min="0" step="0.01" [value]="item.estimated_cost ?? 0" (blur)="updateItem(item, 'estimated_cost', costInput.value)" [disabled]="isSaving() || list.status === 'completed'">
+                  </mat-form-field>
+                  <button mat-icon-button color="warn" type="button" (click)="removeItem(item)" [disabled]="isSaving() || list.status === 'completed'" matTooltip="Quitar ítem" aria-label="Quitar ítem">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="empty-items">
+              <mat-icon>playlist_add</mat-icon>
+              <strong>Esta lista todavía no tiene ítems</strong>
+              <span>Agregá un producto o traé los productos con stock bajo.</span>
+            </div>
+          }
+        </mat-card>
+      } @else {
+        <mat-card class="detail-card no-selection">
+          <mat-icon>checklist</mat-icon>
+          <h2>Elegí una lista</h2>
+          <p>Seleccioná una lista del panel o creá una nueva para empezar.</p>
+          <button mat-flat-button color="primary" type="button" (click)="startCreating()">
+            <mat-icon>add</mat-icon>
+            Nueva lista
+          </button>
+        </mat-card>
+      }
+    </section>
+  </div>
+</div>

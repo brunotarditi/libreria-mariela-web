@@ -161,7 +161,7 @@ export class DashboardComponent implements OnInit {
       next: (res) => {
         this.dashboard.set(res ?? { recent_activities: [] });
       },
-      error: (err) => console.error(err)
+      error: () => {}
     });
 
     this.productService.getAll().subscribe({
@@ -169,8 +169,7 @@ export class DashboardComponent implements OnInit {
         this.products.set(prods || []);
         this.isLoadingChart.set(false);
       },
-      error: (err) => {
-        console.error('Error cargando productos para analítica:', err);
+      error: () => {
         this.isLoadingChart.set(false);
       }
     });

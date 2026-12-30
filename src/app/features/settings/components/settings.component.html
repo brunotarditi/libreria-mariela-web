@@ -1,0 +1,85 @@
+<div class="settings-page">
+  <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+  <div class="settings-heading">
+    <div>
+      <app-title title="Configuración" icon="settings"></app-title>
+      <p>Administrá los datos del negocio y los valores predeterminados de la operación.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadSettings()" [disabled]="isLoading() || isSaving()">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state"><mat-spinner diameter="36"></mat-spinner><span>Cargando configuración...</span></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="settings-form">
+      <mat-card class="settings-card">
+        <div class="card-heading">
+          <span class="card-icon"><mat-icon>storefront</mat-icon></span>
+          <div>
+            <h2>Datos del negocio y presupuestos</h2>
+            <p>Esta información se utiliza en los presupuestos compartidos con clientes.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+            <mat-label>Teléfono / WhatsApp</mat-label>
+            <input matInput formControlName="phone" maxlength="50">
+          </mat-form-field>
+          <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+            <mat-label>Dirección</mat-label>
+            <input matInput formControlName="address" maxlength="180">
+          </mat-form-field>
+          <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+            <mat-label>Días de validez del presupuesto</mat-label>
+            <input matInput type="number" min="1" max="365" step="1" formControlName="budget_validity_days" required>
+            @if (form.controls.budget_validity_days.invalid && form.controls.budget_validity_days.touched) {
+              <mat-error>Ingresá entre 1 y 365 días</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="full-width">
+            <mat-label>Nota al pie del PDF</mat-label>
+            <textarea matInput rows="3" formControlName="footer_note" maxlength="255"></textarea>
+          </mat-form-field>
+        </div>
+      </mat-card>
+
+      <mat-card class="settings-card">
+        <div class="card-heading">
+          <span class="card-icon"><mat-icon>inventory_2</mat-icon></span>
+          <div>
+            <h2>Operación e inventario</h2>
+            <p>Definí los valores que se usan para las alertas de stock y los productos nuevos.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+            <mat-label>Alerta de stock bajo (unid.)</mat-label>
+            <input matInput type="number" min="0" step="1" formControlName="low_stock_threshold" required>
+            @if (form.controls.low_stock_threshold.invalid && form.controls.low_stock_threshold.touched) {
+              <mat-error>El umbral debe ser un número igual o mayor que 0</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+            <mat-label>Margen de ganancia por defecto (%)</mat-label>
+            <input matInput type="number" min="0" max="100" step="0.01" formControlName="default_profit_margin" required>
+            @if (form.controls.default_profit_margin.invalid && form.controls.default_profit_margin.touched) {
+              <mat-error>Ingresá un margen entre 0 y 100</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </mat-card>
+
+      <div class="save-actions">
+        <button mat-flat-button color="primary" type="submit" [disabled]="isSaving()">
+          @if (isSaving()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>save</mat-icon> }
+          Guardar
+        </button>
+      </div>
+    </form>
+  }
+</div>

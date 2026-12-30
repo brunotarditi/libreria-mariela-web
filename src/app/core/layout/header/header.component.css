@@ -89,7 +89,17 @@
   letter-spacing: 0.3px;
 }
 
-/* User Avatar */
+.profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
 .user-avatar {
   width: 38px;
   height: 38px;
@@ -100,9 +110,29 @@
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.user-avatar:hover {
+.profile-trigger:hover .user-avatar,
+.profile-trigger:focus-visible .user-avatar {
   border-color: var(--primary-color, #239ba7);
   transform: scale(1.05);
+}
+
+.profile-menu-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 210px;
+  padding: 14px 16px;
+  color: var(--text-color);
+}
+
+.profile-menu-header strong {
+  font-size: 14px;
+}
+
+.profile-menu-header span,
+.profile-menu-header small {
+  color: var(--text-secondary);
+  font-size: 12px;
 }
 
 mat-icon {

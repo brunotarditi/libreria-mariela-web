@@ -19,6 +19,7 @@ import { SnackBarService } from '@shared/services/snackbar.service';
 
 import { SellService } from '../../services/sell.service';
 import { Sell } from '../../models/sell';
+import { PaymentMethodLabelPipe } from '@shared/pipes/payment-method-label.pipe';
 
 @Component({
   selector: 'app-sells',
@@ -34,6 +35,7 @@ import { Sell } from '../../models/sell';
     MatTooltipModule,
     MatProgressSpinnerModule,
     MatTableModule,
+    PaymentMethodLabelPipe,
     TitleComponent,
     BreadcrumbComponent
   ],
@@ -66,13 +68,6 @@ export class SellsComponent implements OnInit {
     { label: 'Dashboard', route: '/dashboard' },
     { label: 'Ventas' }
   ];
-
-  private readonly paymentLabels: Record<string, string> = {
-    cash: 'Efectivo',
-    transfer: 'Transferencia',
-    mercadopago: 'Mercado Pago',
-    card: 'Tarjeta'
-  };
 
   readonly filteredSells = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
@@ -163,10 +158,6 @@ export class SellsComponent implements OnInit {
       return items[0].product.sku;
     }
     return null;
-  }
-
-  paymentMethodLabel(method?: string): string {
-    return (method && this.paymentLabels[method]) || 'Efectivo';
   }
 
   deleteSell(sell: Sell): void {

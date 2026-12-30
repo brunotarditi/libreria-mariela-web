@@ -12,6 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 
+import { PAYMENT_METHODS } from '@core/constants/constants';
 import { Brand } from '@features/brand/model/brand';
 import { BrandService } from '@features/brand/services/brand.service';
 import { Category } from '@features/category/model/category';
@@ -28,6 +29,8 @@ import { Supplier } from '@features/supplier/model/supplier';
 import { SupplierService } from '@features/supplier/services/supplier.service';
 import { CreatePurchaseItemRequest, CreatePurchaseRequest, Purchase } from '../../models/purchase';
 import { PurchaseService } from '../../services/purchase.service';
+import { extractApiError } from '@shared/utils/error.utils';
+import { PaymentMethodLabelPipe } from '@shared/pipes/payment-method-label.pipe';
 
 @Component({
   selector: 'app-purchases',
@@ -45,6 +48,7 @@ import { PurchaseService } from '../../services/purchase.service';
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTooltipModule,
+    PaymentMethodLabelPipe,
     BreadcrumbComponent,
     TitleComponent
   ],
@@ -76,12 +80,7 @@ export class PurchasesComponent implements OnInit {
   readonly isSavingSupplier = signal(false);
   readonly deletingId = signal<number | null>(null);
 
-  readonly paymentMethods = [
-    { value: 'cash', label: 'Efectivo' },
-    { value: 'transfer', label: 'Transferencia' },
-    { value: 'mercadopago', label: 'Mercado Pago' },
-    { value: 'card', label: 'Tarjeta' }
-  ];
+  readonly paymentMethods = PAYMENT_METHODS;
 
   readonly supplierForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(65)]],
@@ -145,8 +144,7 @@ export class PurchasesComponent implements OnInit {
         ));
         this.isLoading.set(false);
       },
-      error: (err) => {
-        console.error('No se pudieron cargar las compras y el catálogo:', err);
+      error: () => {
         this.snackBar.showSnackBar('No se pudieron cargar las compras y el catálogo', 'error-snackbar', 3500, 'end', 'top');
         this.isLoading.set(false);
       }
@@ -201,7 +199,7 @@ export class PurchasesComponent implements OnInit {
       },
       error: (err) => {
         this.isSaving.set(false);
-        const message = err?.error?.error || 'No se pudo registrar la compra';
+        const message = extractApiError(err, 'No se pudo registrar la compra');
         this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
       }
     });
@@ -232,7 +230,7 @@ export class PurchasesComponent implements OnInit {
           this.snackBar.showSnackBar(`Proveedor "${supplier.name}" agregado`, 'success-snackbar', 2500, 'end', 'top');
         },
         error: err => {
-          const message = err?.error?.error || 'No se pudo agregar el proveedor';
+          const message = extractApiError(err, 'No se pudo agregar el proveedor');
           this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
         }
       });
@@ -308,7 +306,7 @@ export class PurchasesComponent implements OnInit {
           this.snackBar.showSnackBar(`Producto "${created.name}" creado`, 'success-snackbar', 3000, 'end', 'top');
         },
         error: (err) => {
-          const message = err?.error?.error || 'No se pudo crear el producto';
+          const message = extractApiError(err, 'No se pudo crear el producto');
           this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
         }
       });
@@ -346,7 +344,7 @@ export class PurchasesComponent implements OnInit {
       },
       error: err => {
         this.isSavingSupplier.set(false);
-        const message = err?.error?.error || 'No se pudo agregar el proveedor';
+        const message = extractApiError(err, 'No se pudo agregar el proveedor');
         this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
       }
     });
@@ -379,7 +377,7 @@ export class PurchasesComponent implements OnInit {
         },
         error: (err) => {
           this.deletingId.set(null);
-          const message = err?.error?.error || 'No se pudo anular la compra';
+          const message = extractApiError(err, 'No se pudo anular la compra');
           this.snackBar.showSnackBar(message, 'error-snackbar', 3500, 'end', 'top');
         }
       });
@@ -418,9 +416,5 @@ export class PurchasesComponent implements OnInit {
 
   supplierName(purchase: Purchase): string {
     return purchase.supplier?.name || `Proveedor #${purchase.supplier_id}`;
-  }
-
-  paymentMethodLabel(method?: string): string {
-    return this.paymentMethods.find(m => m.value === method)?.label || 'Efectivo';
   }
 }

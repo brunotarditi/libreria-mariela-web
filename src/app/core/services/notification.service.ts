@@ -60,8 +60,7 @@ export class NotificationService {
     }
 
     this.http.get<ApiNotificationResponse>(`${this.apiUrl}notifications`).pipe(
-      catchError(err => {
-        console.warn('No se pudieron obtener notificaciones del servidor:', err);
+      catchError(() => {
         return of(null);
       })
     ).subscribe(res => {
@@ -80,8 +79,7 @@ export class NotificationService {
 
     this.http.patch(`${this.apiUrl}notifications/${id}/read`, {}).pipe(
       switchMap(() => this.http.get<ApiNotificationResponse>(`${this.apiUrl}notifications`)),
-      catchError(err => {
-        console.error('No se pudo actualizar la notificación:', err);
+      catchError(() => {
         this.fetchNotifications();
         return of(null);
       })
@@ -91,8 +89,7 @@ export class NotificationService {
   markAllAsRead(): void {
     this.http.patch(`${this.apiUrl}notifications/read-all`, {}).pipe(
       switchMap(() => this.http.get<ApiNotificationResponse>(`${this.apiUrl}notifications`)),
-      catchError(err => {
-        console.error('No se pudieron marcar las notificaciones como leídas:', err);
+      catchError(() => {
         this.fetchNotifications();
         return of(null);
       })
@@ -109,8 +106,7 @@ export class NotificationService {
       global: globalDeletes.length > 0 ? forkJoin(globalDeletes) : of([])
     }).pipe(
       switchMap(() => this.http.get<ApiNotificationResponse>(`${this.apiUrl}notifications`)),
-      catchError(err => {
-        console.error('No se pudieron limpiar todas las notificaciones:', err);
+      catchError(() => {
         this.fetchNotifications();
         return of(null);
       })
@@ -124,8 +120,7 @@ export class NotificationService {
 
     this.http.delete(`${this.apiUrl}notifications/${id}`).pipe(
       switchMap(() => this.http.get<ApiNotificationResponse>(`${this.apiUrl}notifications`)),
-      catchError(err => {
-        console.error('No se pudo eliminar la notificación:', err);
+      catchError(() => {
         this.fetchNotifications();
         return of(null);
       })

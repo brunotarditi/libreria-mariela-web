@@ -95,12 +95,12 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
   private loadCatalogData(): void {
     this.productService.getAll().subscribe({
       next: (list) => this.products.set(list),
-      error: () => console.warn('Could not load products for budget creator')
+      error: () => {}
     });
 
     this.customerService.getAll().subscribe({
       next: (list) => this.customers.set(list),
-      error: () => console.warn('Could not load customers for budget creator')
+      error: () => {}
     });
 
     // Load prices from backend price lists
@@ -111,7 +111,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
           currentPrices.forEach((entry, productId) => this.productPrices.set(productId, entry.price));
         }
       },
-      error: (err) => console.error('Could not load price lists for products', err)
+      error: () => {}
     });
   }
 

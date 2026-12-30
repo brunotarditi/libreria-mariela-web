@@ -7,33 +7,41 @@
 }
 
 .container {
-    display: flex;
-    justify-content: center;
-    margin: 10px;
-    padding: 5px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  padding: 0 5px;
 }
 
 .card-file {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 5px auto;
-  padding: 30px;
+  padding: 24px;
 }
 
 .card-form {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 5px auto;
-  padding: 30px;
+  padding: 24px;
 }
 
 .form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 5px auto;
-  padding: 5px;
+  padding: 0;
   background-color: var(--panel-color);
   box-shadow: none;
 }
@@ -47,6 +55,8 @@
 
 .w100 {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .full-width {
@@ -54,18 +64,32 @@
 }
 
 @media (max-width: 768px) {
+  .container {
+    margin: 6px 0;
+    padding: 0;
+  }
+
   .form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
   .card-file {
-    grid-template-columns: 1fr;
-    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
     gap: 12px;
   }
 
   .card-form {
-    padding: 16px;
+    padding: 14px;
+  }
+
+  .card-form mat-card-content {
+    padding: 0;
+  }
+
+  .title {
+    font-size: 18px;
   }
 }
 

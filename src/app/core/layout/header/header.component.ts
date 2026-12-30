@@ -9,9 +9,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 import { AppNotification, NotificationService } from '@core/services/notification.service';
 import { SearchService } from '@core/services/search.service';
 import { AuthService } from '@core/services/auth.service';
+import { ROLES, getPrimaryRoleLabel } from '@core/constants/constants';
+import { HelpGuideService } from '@core/services/help-guide.service';
 
 @Component({
   selector: 'app-header',
@@ -29,6 +32,7 @@ import { AuthService } from '@core/services/auth.service';
     MatBadgeModule,
     MatMenuModule,
     MatTooltipModule,
+    RouterLink,
   ]
 })
 export class HeaderComponent {
@@ -38,7 +42,21 @@ export class HeaderComponent {
   readonly notificationService = inject(NotificationService);
   readonly searchService = inject(SearchService);
   readonly authService = inject(AuthService);
+  readonly helpGuideService = inject(HelpGuideService);
   private readonly router = inject(Router);
+  readonly ROLES = ROLES;
+
+  roleLabel(): string {
+    return getPrimaryRoleLabel(this.authService.roles());
+  }
+
+  logOut(): void {
+    this.authService.logOut();
+  }
+
+  openHelpGuide(): void {
+    this.helpGuideService.openGuideForRoute(this.router.url);
+  }
 
   toggle(): void {
     this.toggleSidebar.emit(!this.isOpen);

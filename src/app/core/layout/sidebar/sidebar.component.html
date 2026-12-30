@@ -10,10 +10,10 @@
   </div>
 
   <app-menu [listItems]="listItems"
-  (changeMode)="toggleTheme($event)"
-  [iconMode]="iconMode"
-  [textMode]="textMode"
-  [typeMode]="mode"
+  (changeMode)="toggleTheme()"
+  [iconMode]="themeService.iconMode()"
+  [textMode]="themeService.textMode()"
+  [typeMode]="themeService.isLightMode()"
   [isClosed]="status === 'close'">
   </app-menu>
 

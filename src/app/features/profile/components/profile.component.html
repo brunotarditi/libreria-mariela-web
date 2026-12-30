@@ -1,0 +1,85 @@
+<div class="profile-page">
+  <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+  <app-title title="Mi perfil" icon="account_circle"></app-title>
+
+  <mat-card class="profile-card">
+    <div class="identity-section">
+      <img
+        class="profile-avatar"
+        [src]="authService.userPicture() || 'assets/img/profile.png'"
+        [alt]="'Foto de perfil de ' + authService.userName()">
+      <div class="identity-info">
+        <h2>{{ authService.userName() }}</h2>
+        @if (authService.userUsername() && authService.userUsername() !== authService.userEmail() && !authService.userUsername().includes('@')) {
+          <span class="username">{{ '@' + authService.userUsername() }}</span>
+        }
+        @if (authService.userEmail()) {
+          <span class="email">{{ authService.userEmail() }}</span>
+        }
+        <div class="role-badges">
+          @for (role of roles(); track role) {
+            <span class="role-badge">{{ role | roleLabel }}</span>
+          } @empty {
+            <span class="role-badge">Usuario</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="session-status" [class.authenticated]="authService.isLogged()">
+      <mat-icon>{{ authService.isLogged() ? 'verified_user' : 'lock' }}</mat-icon>
+      <div>
+        <strong>{{ authService.isLogged() ? 'Sesión autenticada con Peak Auth' : 'Sesión no autenticada' }}</strong>
+        <span>{{ authService.isLogged() ? 'Tu cuenta está conectada mediante Peak Auth.' : 'Iniciá sesión para acceder a tu cuenta.' }}</span>
+      </div>
+    </div>
+
+    <a
+      mat-flat-button
+      color="primary"
+      class="account-link"
+      [href]="authService.peakAuthAccountUrl()"
+      target="_blank"
+      rel="noopener noreferrer">
+      <mat-icon>open_in_new</mat-icon>
+      Gestionar cuenta en Peak Auth
+    </a>
+  </mat-card>
+
+  <mat-card class="preferences-card">
+    <div class="section-heading">
+      <div>
+        <h2>Preferencias locales</h2>
+        <p>Estas preferencias se guardan en este dispositivo.</p>
+      </div>
+    </div>
+
+    <div class="preference-row">
+      <div class="preference-copy">
+        <mat-icon>{{ isDarkMode() ? 'dark_mode' : 'light_mode' }}</mat-icon>
+        <div>
+          <strong>Tema {{ isDarkMode() ? 'oscuro' : 'claro' }}</strong>
+          <span>Elegí el aspecto de la aplicación.</span>
+        </div>
+      </div>
+      <button mat-stroked-button type="button" (click)="toggleTheme()">
+        <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        Activar tema {{ isDarkMode() ? 'claro' : 'oscuro' }}
+      </button>
+    </div>
+
+    <div class="preference-row">
+      <div class="preference-copy">
+        <mat-icon>help_outline</mat-icon>
+        <div>
+          <strong>Guías de ayuda</strong>
+          <span>Volvé a ver las guías que ya descartaste.</span>
+        </div>
+      </div>
+      <button mat-stroked-button type="button" (click)="resetHelpGuides()">
+        <mat-icon>restart_alt</mat-icon>
+        Reiniciar guías de ayuda
+      </button>
+    </div>
+  </mat-card>
+</div>

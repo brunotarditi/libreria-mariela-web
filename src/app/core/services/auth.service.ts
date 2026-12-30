@@ -35,6 +35,20 @@ export class AuthService {
     return (payload['name'] as string) || (payload['username'] as string) || (payload['email'] as string) || 'Usuario';
   });
 
+  readonly userEmail = computed<string>(() => {
+    const payload = this.userPayloadSignal();
+    return payload ? (payload['email'] as string) || (payload['email_address'] as string) || '' : '';
+  });
+
+  readonly userUsername = computed<string>(() => {
+    const payload = this.userPayloadSignal();
+    return payload
+      ? (payload['username'] as string) || (payload['preferred_username'] as string) || ''
+      : '';
+  });
+
+  readonly peakAuthAccountUrl = computed(() => environment.peakAuthUrl);
+
   async loginWithPeakAuth(): Promise<void> {
     const redirectUri = `${window.location.origin}/auth/callback`;
     const state = crypto.randomUUID();

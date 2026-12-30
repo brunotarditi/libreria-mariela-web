@@ -14,6 +14,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { forkJoin, Observable } from 'rxjs';
 
+import { PAYMENT_METHODS } from '@core/constants/constants';
 import { TitleComponent } from '@shared/components/title/title.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcrumb/breadcrumb.component';
 import { DialogWarningComponent } from '@shared/components/dialog/warning/dialog-warning.component';
@@ -84,12 +85,7 @@ export class SellCreateComponent implements OnInit, ComponentCanDeactivate {
   readonly selectedPaymentMethod = signal<string>('cash');
   readonly cashReceived = signal<number | null>(null);
 
-  readonly paymentMethods = [
-    { value: 'cash', label: 'Efectivo' },
-    { value: 'transfer', label: 'Transferencia' },
-    { value: 'mercadopago', label: 'Mercado Pago' },
-    { value: 'card', label: 'Tarjeta' }
-  ];
+  readonly paymentMethods = PAYMENT_METHODS;
 
   // Current product selection in builder form
   readonly builderForm: FormGroup = this.fb.group({
@@ -224,8 +220,7 @@ export class SellCreateComponent implements OnInit, ComponentCanDeactivate {
 
         this.isLoadingCatalog.set(false);
       },
-      error: (err) => {
-        console.warn('Could not load complete catalog data for POS', err);
+      error: () => {
         this.isLoadingCatalog.set(false);
       }
     });

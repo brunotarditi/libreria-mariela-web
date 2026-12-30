@@ -102,7 +102,7 @@
         <mat-label>Precio de venta</mat-label>
         <span matTextPrefix class="currency-prefix">$</span>
         <input matInput type="number" min="0.01" step="0.01" formControlName="sale_price"
-               placeholder="Vacío para mantener el actual">
+               placeholder="Mantener actual">
         <mat-icon
           matIconSuffix
           class="field-info-icon"
@@ -184,7 +184,7 @@
                 <td>{{ (purchase.created_at || purchase.CreatedAt) | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td>{{ productSummary(purchase) }}</td>
                 <td>{{ supplierName(purchase) }}</td>
-                <td>{{ paymentMethodLabel(purchase.payment_method) }}</td>
+                <td>{{ purchase.payment_method | paymentMethodLabel }}</td>
                 <td class="numeric">{{ purchaseUnits(purchase) }} unidades</td>
                 <td class="numeric">
                   @if (unitCostSummary(purchase) !== null) {

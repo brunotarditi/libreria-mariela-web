@@ -1,0 +1,71 @@
+@if (helpGuide.activeGuide(); as guide) {
+  @if (currentStep(); as step) {
+    <div class="tour-root" role="dialog" aria-modal="true" [attr.aria-label]="guide.title">
+      <!-- Clickable backdrop to close -->
+      <div
+        class="tour-backdrop"
+        [class.dimmed]="!spotlightRect()"
+        (click)="close()"
+      ></div>
+
+      <!-- Spotlight cutout with dimmed surroundings -->
+      @if (spotlightRect(); as rect) {
+        <div
+          class="tour-spotlight"
+          [style.top.px]="rect.top"
+          [style.left.px]="rect.left"
+          [style.width.px]="rect.width"
+          [style.height.px]="rect.height"
+        ></div>
+      }
+
+      <!-- Floating wizard card -->
+      <div
+        class="tour-popover"
+        [class.centered]="popoverPos().centered"
+        [style.top.px]="popoverPos().centered ? null : popoverPos().top"
+        [style.left.px]="popoverPos().centered ? null : popoverPos().left"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="tour-header">
+          <div class="tour-badge">
+            <mat-icon>{{ step.icon }}</mat-icon>
+            <span>Paso {{ helpGuide.currentStepIndex() + 1 }} de {{ guide.steps.length }}</span>
+          </div>
+          <button mat-icon-button type="button" class="tour-close" (click)="close()" aria-label="Cerrar guía">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <h3 class="tour-title">{{ step.title }}</h3>
+        <p class="tour-description">{{ step.description }}</p>
+
+        @if (step.tip) {
+          <div class="tour-tip">
+            <mat-icon>lightbulb</mat-icon>
+            <span>{{ step.tip }}</span>
+          </div>
+        }
+
+        <div class="tour-dots" aria-hidden="true">
+          @for (item of guide.steps; track item.title; let i = $index) {
+            <span class="tour-dot" [class.active]="i === helpGuide.currentStepIndex()"></span>
+          }
+        </div>
+
+        <div class="tour-footer">
+          <div class="tour-nav">
+            @if (!isFirstStep()) {
+              <button mat-stroked-button type="button" (click)="previous()">Anterior</button>
+            }
+            @if (!isLastStep()) {
+              <button mat-flat-button color="primary" type="button" (click)="next()">Siguiente</button>
+            } @else {
+              <button mat-flat-button color="primary" type="button" (click)="close()">Entendido</button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+}

@@ -20,6 +20,7 @@ import { RouterModule } from '@angular/router';
   ],
 })
 export class HomeComponent implements OnInit {
+  readonly currentYear = new Date().getFullYear();
 
   metrics = [
     { value: '100%', label: 'Control de Stock', icon: 'inventory_2' },

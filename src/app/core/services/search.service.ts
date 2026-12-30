@@ -77,8 +77,7 @@ export class SearchService {
     return this.http.get<GlobalSearchResult>(`${this.apiUrl}search`, {
       params: { q: trimmed }
     }).pipe(
-      catchError(err => {
-        console.warn('Error fetching search results:', err);
+      catchError(() => {
         return of({
           products: [],
           brands: [],

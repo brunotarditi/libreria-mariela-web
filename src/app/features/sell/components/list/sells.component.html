@@ -33,7 +33,7 @@
       </div>
       <div class="kpi-info">
         <span class="kpi-label">Ventas totales</span>
-        <span class="kpi-value">{{ totalTransactions() }} ventas</span>
+        <span class="kpi-value">{{ totalTransactions() }} {{ totalTransactions() === 1 ? 'venta' : 'ventas' }}</span>
       </div>
     </div>
 
@@ -145,7 +145,7 @@
             <ng-container matColumnDef="payment_method">
               <th mat-header-cell *matHeaderCellDef>Pago</th>
               <td mat-cell *matCellDef="let element">
-                {{ paymentMethodLabel(element.payment_method) }}
+                {{ element.payment_method | paymentMethodLabel }}
               </td>
             </ng-container>
 

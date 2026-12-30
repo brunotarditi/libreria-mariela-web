@@ -189,6 +189,18 @@ html {
   font-family: 'Poppins', sans-serif !important;
 }
 
+/* Estandarización global de botones rectangulares (8px) en toda la aplicación */
+.mat-mdc-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button {
+  --mdc-filled-button-container-shape: 8px;
+  --mdc-outlined-button-container-shape: 8px;
+  --mdc-protected-button-container-shape: 8px;
+  --mdc-text-button-container-shape: 8px;
+  border-radius: 8px !important;
+}
+
 .mat-mdc-form-field-icon-prefix,
 .mat-mdc-form-field-icon-suffix {
   display: inline-flex !important;

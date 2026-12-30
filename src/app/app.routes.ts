@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
+import { guestGuard } from '@core/guards/guest.guard';
 import { pendingChangesGuard } from '@core/guards/pending-changes.guard';
 import { ALLOWED_ROLES, ROLES } from '@core/constants/constants';
 
@@ -127,6 +128,23 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
       },
+      {
+        path: 'restock',
+        loadComponent: () => import('./features/restock/components/list/restock-lists.component').then(c => c.RestockListsComponent),
+        canActivate: [authGuard, roleGuard],
+        data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/components/profile.component').then(c => c.ProfileComponent),
+        canActivate: [authGuard]
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/components/settings.component').then(c => c.SettingsComponent),
+        canActivate: [authGuard, roleGuard],
+        data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
+      },
     ]
   },
   {
@@ -137,6 +155,7 @@ export const routes: Routes = [
       {
         path: 'login',
         loadComponent: () => import('./core/auth/login/login.component').then(c => c.LoginComponent),
+        canActivate: [guestGuard],
       },
       {
         path: 'callback',
