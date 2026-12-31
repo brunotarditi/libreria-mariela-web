@@ -1,17 +1,28 @@
-<app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+<div class="products-page">
+  <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
 
-<app-crud-table
-  title="Productos"
-  icon="store"
-  searchLabel="Buscar productos"
-  searchPlaceholder="Ejemplo: Lapicera"
-  entityName="producto"
-  createRoute="/products/detail/create"
-  editRoutePrefix="/products/detail"
-  [columns]="columns"
-  [data]="products()"
-  [isLoading]="isLoading()"
-  [exportEntity]="'products'"
-  (deleteConfirmed)="onDelete($event)"
-  (bulkDeleteConfirmed)="onBulkDelete($event)">
-</app-crud-table>
+  <div class="products-page-actions">
+    @if (canUseAIImport()) {
+      <button mat-stroked-button type="button" class="ai-import-button" (click)="openAIImporter()">
+        <mat-icon>auto_awesome</mat-icon>
+        Importar con IA
+      </button>
+    }
+  </div>
+
+  <app-crud-table
+    title="Productos"
+    icon="store"
+    searchLabel="Buscar productos"
+    searchPlaceholder="Ejemplo: Lapicera"
+    entityName="producto"
+    createRoute="/products/detail/create"
+    editRoutePrefix="/products/detail"
+    [columns]="columns"
+    [data]="products()"
+    [isLoading]="isLoading()"
+    [exportEntity]="'products'"
+    (deleteConfirmed)="onDelete($event)"
+    (bulkDeleteConfirmed)="onBulkDelete($event)">
+  </app-crud-table>
+</div>

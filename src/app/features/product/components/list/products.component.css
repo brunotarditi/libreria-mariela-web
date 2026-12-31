@@ -1,0 +1,10 @@
+.products-page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 10px;
+}
+
+.ai-import-button {
+  min-height: 40px;
+  border-radius: 8px;
+}

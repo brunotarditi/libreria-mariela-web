@@ -1,0 +1,179 @@
+<div class="ai-import-page">
+  <app-breadcrumb [breadcrumbs]="breadcrumbs"></app-breadcrumb>
+  <div class="page-heading">
+    <div>
+      <app-title title="Importador inteligente de productos" icon="auto_awesome"></app-title>
+      <p>Subí una lista y revisá los productos antes de agregarlos al catálogo.</p>
+    </div>
+    <div class="step-indicator">Paso {{ step() }} de 3</div>
+  </div>
+
+  <div class="progress-track" aria-label="Progreso de importación">
+    <span [class.active]="step() >= 1"></span>
+    <span [class.active]="step() >= 2"></span>
+    <span [class.active]="step() >= 3"></span>
+  </div>
+
+  @if (step() === 1) {
+    <mat-card class="import-card">
+      <div class="section-heading">
+        <span class="step-icon"><mat-icon>upload_file</mat-icon></span>
+        <div>
+          <h2>Subir archivo</h2>
+          <p>Podés usar una planilla, un PDF o una foto de la lista de precios.</p>
+        </div>
+      </div>
+
+      <div
+        class="drop-zone"
+        [class.dragging]="isDragging()"
+        (drop)="onDrop($event)"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()">
+        <mat-icon>cloud_upload</mat-icon>
+        <strong>{{ file()?.name || 'Arrastrá un archivo hasta acá' }}</strong>
+        <span>{{ file() ? 'Archivo listo para analizar' : 'También podés elegirlo desde tu dispositivo' }}</span>
+        <label class="file-picker mat-stroked-button">
+          <mat-icon>attach_file</mat-icon>
+          Elegir archivo
+          <input type="file" [accept]="acceptedTypes" capture="environment" (change)="onFileSelected($event)">
+        </label>
+        <small>Formatos: XLSX, CSV, PDF, JPG, PNG y WEBP</small>
+      </div>
+
+      <div class="upload-options">
+        <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
+          <mat-label>Margen de ganancia por defecto (%)</mat-label>
+          <input matInput type="number" min="0" max="100" step="0.01" [formControl]="defaultMargin">
+          @if (defaultMargin.invalid && defaultMargin.touched) {
+            <mat-error>Ingresá un margen entre 0 y 100</mat-error>
+          }
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="button" (click)="analyze()" [disabled]="!file() || isAnalyzing()">
+          @if (isAnalyzing()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>auto_awesome</mat-icon> }
+          Analizar con IA
+        </button>
+      </div>
+
+      @if (isAnalyzing()) {
+        <div class="processing-state">
+          <mat-spinner diameter="30"></mat-spinner>
+          <p>Analizando lista con IA, esto puede tardar unos segundos...</p>
+        </div>
+      }
+    </mat-card>
+  } @else if (step() === 2) {
+    <mat-card class="import-card preview-card">
+      <div class="section-heading">
+        <span class="step-icon"><mat-icon>fact_check</mat-icon></span>
+        <div>
+          <h2>Revisar vista previa</h2>
+          <p>Corregí los datos y elegí qué productos querés importar.</p>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <span><strong>{{ newCount() }}</strong> nuevos</span>
+        <span><strong>{{ updateCount() }}</strong> actualizaciones de precio</span>
+        <span><strong>{{ selectedCount() }}</strong> seleccionados</span>
+        <mat-checkbox class="mobile-select-all" [checked]="allSelected()" [indeterminate]="selectedCount() > 0 && !allSelected()" (change)="toggleAll($event.checked)">
+          Seleccionar todos
+        </mat-checkbox>
+      </div>
+
+      @if (warnings().length > 0) {
+        <div class="warnings-box">
+          <mat-icon>info</mat-icon>
+          <div>
+            @for (warning of warnings(); track $index) {
+              <p>{{ warning }}</p>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="table-scroll">
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th class="select-column">
+                <mat-checkbox [checked]="allSelected()" [indeterminate]="selectedCount() > 0 && !allSelected()" (change)="toggleAll($event.checked)" aria-label="Seleccionar todos los productos"></mat-checkbox>
+              </th>
+              <th>Tipo</th>
+              <th>Nombre</th>
+              <th>Marca</th>
+              <th>Categoría</th>
+              <th>Costo</th>
+              <th>Margen</th>
+              <th>Precio final</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track $index; let index = $index) {
+              <tr>
+                <td><mat-checkbox [checked]="row.selected" (change)="toggleRow(index, $event.checked)" [aria-label]="'Incluir ' + row.name"></mat-checkbox></td>
+                <td><span class="action-badge" [class.update-badge]="row.action === 'update_price'">{{ actionLabel(row.action) }}</span></td>
+                <td><input class="inline-input name-input" #nameDesktop [value]="row.name" (input)="updateText(index, 'name', nameDesktop.value)" aria-label="Nombre"></td>
+                <td><input class="inline-input" #brandDesktop [value]="row.brand_name" (input)="updateText(index, 'brand_name', brandDesktop.value)" aria-label="Marca"></td>
+                <td><input class="inline-input" #categoryDesktop [value]="row.category_name" (input)="updateText(index, 'category_name', categoryDesktop.value)" aria-label="Categoría"></td>
+                <td><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #costDesktop type="number" min="0" step="0.01" [value]="row.cost" (input)="updateNumber(index, 'cost', costDesktop.value)" aria-label="Costo"></mat-form-field></td>
+                <td><div class="percent-input"><input class="inline-input" #marginDesktop type="number" min="0" max="100" step="0.01" [value]="row.profit_margin" (input)="updateNumber(index, 'profit_margin', marginDesktop.value)" aria-label="Margen"><span>%</span></div></td>
+                <td><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #saleDesktop type="number" min="0" step="0.01" [value]="row.sale_price" (input)="updateNumber(index, 'sale_price', saleDesktop.value)" aria-label="Precio final" class="sale-price-input"></mat-form-field></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8" class="empty-preview">No se encontraron productos en el archivo.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-preview">
+        @for (row of rows(); track $index; let index = $index) {
+          <article class="preview-product-card">
+            <div class="mobile-card-heading">
+              <mat-checkbox [checked]="row.selected" (change)="toggleRow(index, $event.checked)" [aria-label]="'Incluir ' + row.name"></mat-checkbox>
+              <span class="action-badge" [class.update-badge]="row.action === 'update_price'">{{ actionLabel(row.action) }}</span>
+            </div>
+            <label>Nombre<input class="inline-input" #nameMobile [value]="row.name" (input)="updateText(index, 'name', nameMobile.value)"></label>
+            <div class="mobile-field-grid">
+              <label>Marca<input class="inline-input" #brandMobile [value]="row.brand_name" (input)="updateText(index, 'brand_name', brandMobile.value)"></label>
+              <label>Categoría<input class="inline-input" #categoryMobile [value]="row.category_name" (input)="updateText(index, 'category_name', categoryMobile.value)"></label>
+              <div class="mobile-field"><span>Costo</span><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #costMobile type="number" min="0" step="0.01" [value]="row.cost" (input)="updateNumber(index, 'cost', costMobile.value)" aria-label="Costo"></mat-form-field></div>
+              <label>Margen<div class="percent-input"><input class="inline-input" #marginMobile type="number" min="0" max="100" step="0.01" [value]="row.profit_margin" (input)="updateNumber(index, 'profit_margin', marginMobile.value)"><span>%</span></div></label>
+              <div class="mobile-field full-mobile-field"><span>Precio final</span><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #saleMobile type="number" min="0" step="0.01" [value]="row.sale_price" (input)="updateNumber(index, 'sale_price', saleMobile.value)" aria-label="Precio final" class="sale-price-input"></mat-form-field></div>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-preview">No se encontraron productos en el archivo.</div>
+        }
+      </div>
+
+      <div class="preview-actions">
+        <button mat-stroked-button type="button" (click)="step.set(1)" [disabled]="isImporting()">Volver</button>
+        <button mat-flat-button color="primary" type="button" (click)="confirmImport()" [disabled]="selectedCount() === 0 || isImporting()">
+          @if (isImporting()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>check</mat-icon> }
+          Confirmar e importar ({{ selectedCount() }})
+        </button>
+      </div>
+    </mat-card>
+  } @else if (result(); as importResult) {
+    <mat-card class="import-card result-card">
+      <div class="success-icon"><mat-icon>check_circle</mat-icon></div>
+      <h2>Importación completada</h2>
+      <p>El catálogo quedó actualizado con los datos seleccionados.</p>
+      <div class="result-grid">
+        <div><strong>{{ importResult.created_products }}</strong><span>Productos creados</span></div>
+        <div><strong>{{ importResult.updated_prices }}</strong><span>Precios actualizados</span></div>
+        <div><strong>{{ importResult.created_brands }}</strong><span>Marcas creadas</span></div>
+        <div><strong>{{ importResult.created_categories }}</strong><span>Categorías creadas</span></div>
+      </div>
+      <div class="result-actions">
+        <button mat-stroked-button type="button" (click)="importAnother()">Importar otro archivo</button>
+        <button mat-flat-button color="primary" type="button" (click)="goToProducts()">
+          <mat-icon>store</mat-icon>
+          Ir a productos
+        </button>
+      </div>
+    </mat-card>
+  }
+</div>

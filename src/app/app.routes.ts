@@ -58,6 +58,12 @@ export const routes: Routes = [
         data: { roles: ALLOWED_ROLES }
       },
       {
+        path: 'products/ai-import',
+        loadComponent: () => import('./features/product/components/ai-import/product-ai-import.component').then(c => c.ProductAIImportComponent),
+        canActivate: [authGuard, roleGuard],
+        data: { roles: [ROLES.OWNER, ROLES.ADMIN] }
+      },
+      {
         path: 'products/detail/:id',
         loadComponent: () => import('./features/product/components/detail/product.component').then(c => c.ProductComponent),
         canActivate: [authGuard, roleGuard],

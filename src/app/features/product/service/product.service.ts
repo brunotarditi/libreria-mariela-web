@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '@environments/environment';
 import { Product, ProductData } from '../model/product';
 import { Observable } from 'rxjs';
+import { AICommitItem, AICommitResponse, AIParseResponse } from '../models/ai-import';
 
 @Injectable({
   providedIn: 'root'
@@ -50,5 +51,18 @@ export class ProductService {
     const formData = new FormData();
     formData.append('file', file);
     return this.httpClient.post<string>(this.api + 'products/import', formData)
+  }
+
+  parseWithAI(file: File, defaultMargin?: number): Observable<AIParseResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (defaultMargin !== undefined) {
+      formData.append('default_margin', String(defaultMargin));
+    }
+    return this.httpClient.post<AIParseResponse>(this.api + 'products/ai-parse', formData);
+  }
+
+  commitAIImport(items: AICommitItem[]): Observable<AICommitResponse> {
+    return this.httpClient.post<AICommitResponse>(this.api + 'products/ai-commit', { items });
   }
 }
