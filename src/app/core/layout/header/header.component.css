@@ -147,11 +147,14 @@ mat-icon {
 
 @media (max-width: 640px) {
   .top {
+    justify-content: flex-start;
     padding: 6px 2px;
-    gap: 8px;
+    gap: 6px;
   }
 
   .top .center {
+    flex: 0 0 auto;
+    margin-left: auto;
     max-width: 36px;
   }
 

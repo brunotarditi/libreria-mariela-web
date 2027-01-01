@@ -370,11 +370,39 @@
 
 .chart-tab-group {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 6px;
   background-color: var(--surface-hover);
   padding: 4px;
   border-radius: 12px;
   border: 1px solid var(--border-color);
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .analytics-section {
+    padding: 14px;
+  }
+
+  .chart-tab-group {
+    width: 100%;
+    gap: 4px;
+  }
+
+  .chart-tab-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .chart-tab-btn mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .chart-tab-btn {

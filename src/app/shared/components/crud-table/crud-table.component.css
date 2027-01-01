@@ -284,13 +284,13 @@
 
 @media screen and (max-width: 1000px) {
   .mat-mdc-table {
-    display: block;
+    display: table;
     width: 100%;
-    overflow-x: auto;
     white-space: nowrap;
   }
 
   .mat-elevation-z8 {
+    width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }

@@ -220,18 +220,43 @@
 }
 
 .date-cell {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .cell-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
   color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .sales-table th,
+  .sales-table td {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .sales-table th {
+    font-size: 10.5px;
+  }
+
+  .date-cell {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .cell-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
 }
 
 .customer-cell {
