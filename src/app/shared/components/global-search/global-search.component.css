@@ -432,3 +432,10 @@ kbd {
   align-items: center;
   gap: 5px;
 }
+
+@media (max-width: 600px) {
+  .search-footer,
+  .btn-kbd-close {
+    display: none;
+  }
+}
