@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TitleComponent } from '@shared/components/title/title.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
+import { extractApiError } from '@shared/utils/error.utils';
 import { Router, ActivatedRoute } from '@angular/router';
 
 import { Observable } from 'rxjs';
@@ -125,7 +126,7 @@ export class SupplierComponent implements OnInit, ComponentCanDeactivate {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.snackBarService.showSnackBar(`Error al actualizar el proveedor: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+            this.snackBarService.showSnackBar(extractApiError(err, 'Error al actualizar el proveedor'), 'error-snackbar', 3000, 'end', 'top');
           },
           complete: () => {
             this.isSubmitting.set(false);
@@ -140,7 +141,7 @@ export class SupplierComponent implements OnInit, ComponentCanDeactivate {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.snackBarService.showSnackBar(`Error al guardar el proveedor: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+            this.snackBarService.showSnackBar(extractApiError(err, 'Error al guardar el proveedor'), 'error-snackbar', 3000, 'end', 'top');
           },
           complete: () => {
             this.isSubmitting.set(false);
@@ -163,7 +164,7 @@ export class SupplierComponent implements OnInit, ComponentCanDeactivate {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.snackBarService.showSnackBar(`Error al guardar los proveedores: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+          this.snackBarService.showSnackBar(extractApiError(err, 'Error al guardar los proveedores'), 'error-snackbar', 3000, 'end', 'top');
         },
         complete: () => {
           this.isSubmitting.set(false);

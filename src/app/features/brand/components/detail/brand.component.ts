@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TitleComponent } from '@shared/components/title/title.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
+import { extractApiError } from '@shared/utils/error.utils';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Observable } from 'rxjs';
@@ -75,7 +76,7 @@ export class BrandComponent implements OnInit, ComponentCanDeactivate {
             this.id = res.ID
             this.brands.controls[0].setValue(res.name)
           },
-          error: (err) => this.snackBarService.showSnackBar(`Error al cargar la marca: ${err}`, 'error-snackbar', 3000, 'end', 'top')
+          error: (err) => this.snackBarService.showSnackBar(extractApiError(err, 'Error al cargar la marca'), 'error-snackbar', 3000, 'end', 'top')
         })
       }
     }
@@ -115,7 +116,7 @@ export class BrandComponent implements OnInit, ComponentCanDeactivate {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.snackBarService.showSnackBar(`Error al actualizar la marca: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+            this.snackBarService.showSnackBar(extractApiError(err, 'Error al actualizar la marca'), 'error-snackbar', 3000, 'end', 'top');
           },
           complete: () => {
             this.isSubmitting.set(false);
@@ -130,7 +131,7 @@ export class BrandComponent implements OnInit, ComponentCanDeactivate {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.snackBarService.showSnackBar(`Error al guardar la marca: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+            this.snackBarService.showSnackBar(extractApiError(err, 'Error al guardar la marca'), 'error-snackbar', 3000, 'end', 'top');
           },
           complete: () => {
             this.isSubmitting.set(false);
@@ -153,7 +154,7 @@ export class BrandComponent implements OnInit, ComponentCanDeactivate {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.snackBarService.showSnackBar(`Error al guardar las marcas: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+          this.snackBarService.showSnackBar(extractApiError(err, 'Error al guardar las marcas'), 'error-snackbar', 3000, 'end', 'top');
         },
         complete: () => {
           this.isSubmitting.set(false);
