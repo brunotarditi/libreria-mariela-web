@@ -44,9 +44,9 @@
       <div class="upload-options">
         <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic">
           <mat-label>Margen de ganancia por defecto (%)</mat-label>
-          <input matInput type="number" min="0" max="100" step="0.01" [formControl]="defaultMargin">
+          <input matInput type="number" min="0" max="999.99" step="0.01" [formControl]="defaultMargin">
           @if (defaultMargin.invalid && defaultMargin.touched) {
-            <mat-error>Ingresá un margen entre 0 y 100</mat-error>
+            <mat-error>Ingresá un margen entre 0 y 999.99</mat-error>
           }
         </mat-form-field>
         <button mat-flat-button color="primary" type="button" (click)="analyze()" [disabled]="!file() || isAnalyzing()">
@@ -116,9 +116,9 @@
                 <td><input class="inline-input name-input" #nameDesktop [value]="row.name" (input)="updateText(index, 'name', nameDesktop.value)" aria-label="Nombre"></td>
                 <td><input class="inline-input" #brandDesktop [value]="row.brand_name" (input)="updateText(index, 'brand_name', brandDesktop.value)" aria-label="Marca"></td>
                 <td><input class="inline-input" #categoryDesktop [value]="row.category_name" (input)="updateText(index, 'category_name', categoryDesktop.value)" aria-label="Categoría"></td>
-                <td><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #costDesktop type="number" min="0" step="0.01" [value]="row.cost" (input)="updateNumber(index, 'cost', costDesktop.value)" aria-label="Costo"></mat-form-field></td>
-                <td><div class="percent-input"><input class="inline-input" #marginDesktop type="number" min="0" max="100" step="0.01" [value]="row.profit_margin" (input)="updateNumber(index, 'profit_margin', marginDesktop.value)" aria-label="Margen"><span>%</span></div></td>
-                <td><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #saleDesktop type="number" min="0" step="0.01" [value]="row.sale_price" (input)="updateNumber(index, 'sale_price', saleDesktop.value)" aria-label="Precio final" class="sale-price-input"></mat-form-field></td>
+                <td><div class="currency-input"><span class="input-affix">$</span><input class="inline-input" #costDesktop type="number" min="0" step="0.01" [value]="row.cost" (input)="updateNumber(index, 'cost', costDesktop.value)" aria-label="Costo"></div></td>
+                <td><div class="percent-input"><input class="inline-input" #marginDesktop type="number" min="0" max="999.99" step="0.01" [value]="row.profit_margin" (input)="updateNumber(index, 'profit_margin', marginDesktop.value)" aria-label="Margen"><span class="input-affix">%</span></div></td>
+                <td><div class="currency-input"><span class="input-affix">$</span><input class="inline-input sale-price-input" #saleDesktop type="number" min="0" step="0.01" [value]="row.sale_price" (input)="updateNumber(index, 'sale_price', saleDesktop.value)" aria-label="Precio final"></div></td>
               </tr>
             } @empty {
               <tr><td colspan="8" class="empty-preview">No se encontraron productos en el archivo.</td></tr>
@@ -138,9 +138,9 @@
             <div class="mobile-field-grid">
               <label>Marca<input class="inline-input" #brandMobile [value]="row.brand_name" (input)="updateText(index, 'brand_name', brandMobile.value)"></label>
               <label>Categoría<input class="inline-input" #categoryMobile [value]="row.category_name" (input)="updateText(index, 'category_name', categoryMobile.value)"></label>
-              <div class="mobile-field"><span>Costo</span><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #costMobile type="number" min="0" step="0.01" [value]="row.cost" (input)="updateNumber(index, 'cost', costMobile.value)" aria-label="Costo"></mat-form-field></div>
-              <label>Margen<div class="percent-input"><input class="inline-input" #marginMobile type="number" min="0" max="100" step="0.01" [value]="row.profit_margin" (input)="updateNumber(index, 'profit_margin', marginMobile.value)"><span>%</span></div></label>
-              <div class="mobile-field full-mobile-field"><span>Precio final</span><mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="inline-currency-field"><span matTextPrefix>$</span><input matInput #saleMobile type="number" min="0" step="0.01" [value]="row.sale_price" (input)="updateNumber(index, 'sale_price', saleMobile.value)" aria-label="Precio final" class="sale-price-input"></mat-form-field></div>
+              <label>Costo<div class="currency-input"><span class="input-affix">$</span><input class="inline-input" #costMobile type="number" min="0" step="0.01" [value]="row.cost" (input)="updateNumber(index, 'cost', costMobile.value)"></div></label>
+              <label>Margen<div class="percent-input"><input class="inline-input" #marginMobile type="number" min="0" max="999.99" step="0.01" [value]="row.profit_margin" (input)="updateNumber(index, 'profit_margin', marginMobile.value)"><span class="input-affix">%</span></div></label>
+              <label class="full-mobile-field">Precio final<div class="currency-input"><span class="input-affix">$</span><input class="inline-input sale-price-input" #saleMobile type="number" min="0" step="0.01" [value]="row.sale_price" (input)="updateNumber(index, 'sale_price', saleMobile.value)"></div></label>
             </div>
           </article>
         } @empty {

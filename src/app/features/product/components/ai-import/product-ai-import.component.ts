@@ -54,7 +54,7 @@ export class ProductAIImportComponent {
   readonly rows = signal<EditableAIParseItem[]>([]);
   readonly warnings = signal<string[]>([]);
   readonly sourceType = signal('');
-  readonly defaultMargin = this.fb.control<number | null>(null, [Validators.min(0), Validators.max(100)]);
+  readonly defaultMargin = this.fb.control<number | null>(null, [Validators.min(0), Validators.max(999.99)]);
   readonly isAnalyzing = signal(false);
   readonly isImporting = signal(false);
   readonly isDragging = signal(false);
@@ -150,7 +150,7 @@ export class ProductAIImportComponent {
 
   updateNumber(index: number, field: 'cost' | 'profit_margin' | 'sale_price', rawValue: string): void {
     const value = Number(rawValue);
-    if (!Number.isFinite(value) || value < 0 || (field === 'profit_margin' && value > 100)) return;
+    if (!Number.isFinite(value) || value < 0 || (field === 'profit_margin' && value > 999.99)) return;
     this.updateRow(index, row => {
       if (field === 'sale_price') {
         return { ...row, sale_price: value };
