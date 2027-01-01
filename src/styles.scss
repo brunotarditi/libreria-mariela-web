@@ -1001,6 +1001,11 @@ body.dark kbd.kbd-badge-light {
     font-size: 14px;
   }
 
+  .mat-mdc-form-field {
+    --mat-form-field-container-height: 40px;
+    --mat-form-field-container-vertical-padding: 8px;
+  }
+
   .mat-mdc-text-field-wrapper.mdc-text-field--outlined {
     .mat-mdc-form-field-infix {
       padding-top: 8px !important;
