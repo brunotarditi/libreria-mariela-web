@@ -165,6 +165,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-color);
@@ -173,7 +175,8 @@
 .items-title-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .card-title-text {
@@ -189,6 +192,8 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-add-item {
@@ -197,9 +202,27 @@
   border-radius: 8px;
   font-weight: 500;
   height: 38px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .budget-card,
+  .items-card {
+    padding: 14px;
+  }
+
+  .card-title-text {
+    font-size: 15px;
+  }
+
+  .items-header .btn-add-item {
+    width: 100%;
+  }
 }
 
 /* ITEMS GRID / TABLE */
