@@ -146,15 +146,30 @@ mat-icon {
 }
 
 @media (max-width: 640px) {
+  .top {
+    padding: 6px 2px;
+    gap: 8px;
+  }
+
   .top .center {
-    max-width: 40px;
+    max-width: 36px;
+  }
+
+  .top .right {
+    gap: 4px;
   }
 
   .btn-search-trigger {
-    width: 38px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     justify-content: center;
     border-radius: 50%;
+  }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
   }
 
   .search-trigger-text,

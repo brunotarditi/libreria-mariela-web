@@ -59,3 +59,19 @@ nav.close .brand-name {
     box-shadow: none;
   }
 }
+
+@media (max-width: 768px) {
+  nav {
+    width: 245px;
+    transform: translateX(0);
+    transition: transform 0.25s ease;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.18);
+  }
+
+  nav.close {
+    width: 245px;
+    transform: translateX(-100%);
+    box-shadow: none;
+    pointer-events: none;
+  }
+}
