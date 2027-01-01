@@ -6,6 +6,13 @@
   padding: 10px 14px;
   background-color: var(--panel-color);
   transition: var(--tran-05);
+  overflow-x: clip;
+}
+
+.dash-content {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .dashboard.sidebar-closed {
