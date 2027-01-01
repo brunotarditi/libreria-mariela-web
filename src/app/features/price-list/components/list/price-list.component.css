@@ -219,10 +219,21 @@ tbody tr:hover {
 }
 
 @media (max-width: 600px) {
+  .price-form-card,
+  .history-card {
+    padding: 12px !important;
+  }
+
   th,
   td {
     padding: 8px 6px;
     font-size: 12px;
+  }
+
+  td:first-child {
+    max-width: 145px;
+    white-space: normal;
+    word-break: break-word;
   }
 
   th {
