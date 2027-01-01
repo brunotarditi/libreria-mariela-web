@@ -304,8 +304,18 @@
 }
 
 @media (max-width: 768px) {
+  .budgets-card {
+    padding: 14px;
+  }
+
   .search-field {
     width: 100%;
+  }
+
+  .budgets-table th,
+  .budgets-table td {
+    padding: 8px 6px;
+    font-size: 12px;
   }
 
   .col-desc,
