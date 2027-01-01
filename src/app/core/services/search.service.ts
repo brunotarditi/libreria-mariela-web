@@ -4,41 +4,19 @@ import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '@environments/environment';
 
-export interface SearchProductItem {
+export interface SearchItem {
   id: number;
-  name: string;
-  description?: string;
-  price?: number;
-}
-
-export interface SearchBrandItem {
-  id: number;
-  name: string;
-}
-
-export interface SearchCategoryItem {
-  id: number;
-  name: string;
-}
-
-export interface SearchSupplierItem {
-  id: number;
-  name: string;
-  contact?: string;
-}
-
-export interface SearchCustomerItem {
-  id: number;
-  name: string;
-  email?: string;
+  title: string;
+  subtitle?: string;
+  route?: string;
 }
 
 export interface GlobalSearchResult {
-  products?: SearchProductItem[];
-  brands?: SearchBrandItem[];
-  categories?: SearchCategoryItem[];
-  suppliers?: SearchSupplierItem[];
-  customers?: SearchCustomerItem[];
+  products?: SearchItem[];
+  brands?: SearchItem[];
+  categories?: SearchItem[];
+  suppliers?: SearchItem[];
+  customers?: SearchItem[];
 }
 
 @Injectable({
