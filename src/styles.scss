@@ -172,6 +172,11 @@ html {
 ));
 
 /* Sleek, professional form-field height (SaaS desktop refinement) */
+.mat-mdc-form-field {
+  --mat-form-field-container-height: 46px;
+  --mat-form-field-container-vertical-padding: 10px;
+}
+
 .mat-mdc-text-field-wrapper.mdc-text-field--outlined {
   .mat-mdc-form-field-infix {
     padding-top: 10px !important;

@@ -173,6 +173,12 @@
   padding: 0 8px !important;
 }
 
+td.mat-column-actions,
+th.mat-column-actions {
+  white-space: nowrap;
+  min-width: 108px;
+}
+
 /* Empty State */
 .empty-state-container {
   display: flex;
