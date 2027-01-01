@@ -3,21 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '@environments/environment';
-
-export interface SearchItem {
-  id: number;
-  title: string;
-  subtitle?: string;
-  route?: string;
-}
-
-export interface GlobalSearchResult {
-  products?: SearchItem[];
-  brands?: SearchItem[];
-  categories?: SearchItem[];
-  suppliers?: SearchItem[];
-  customers?: SearchItem[];
-}
+import { GlobalSearchResult } from '@core/models/search';
 
 @Injectable({
   providedIn: 'root'
