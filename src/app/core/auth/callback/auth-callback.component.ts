@@ -6,14 +6,13 @@ import { environment } from '@environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { TokenResponse } from '@core/models/login';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-auth-callback',
   templateUrl: './auth-callback.component.html',
   styleUrl: './auth-callback.component.css',
   standalone: true,
-  imports: [MatCardModule, MatProgressSpinnerModule]
+  imports: [MatCardModule]
 })
 export class AuthCallbackComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
