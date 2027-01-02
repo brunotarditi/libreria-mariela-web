@@ -6,6 +6,13 @@
   padding: 10px 14px;
   background-color: var(--panel-color);
   transition: var(--tran-05);
+  overflow-x: clip;
+}
+
+.dash-content {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .dashboard.sidebar-closed {
@@ -48,11 +55,20 @@
   }
 }
 
-@media (max-width: 500px) {
+@media (max-width: 768px) {
   .dashboard,
   .dashboard.sidebar-closed {
-    left: 78px;
-    width: calc(100% - 78px);
-    padding: 10px 8px;
+    left: 0;
+    width: 100%;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard,
+  .dashboard.sidebar-closed {
+    left: 0;
+    width: 100%;
+    padding: 6px 10px;
   }
 }

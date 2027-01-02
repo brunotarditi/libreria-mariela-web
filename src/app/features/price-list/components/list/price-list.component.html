@@ -50,22 +50,36 @@
         <mat-label>Costo de referencia</mat-label>
         <span matTextPrefix class="currency-prefix">$</span>
         <input matInput type="number" min="0" step="0.01" formControlName="cost" placeholder="0,00">
-        <mat-icon
+        <button
+          mat-icon-button
           matIconSuffix
+          type="button"
           class="field-info-icon"
+          #costTip="matTooltip"
+          (click)="$event.stopPropagation(); costTip.toggle()"
           matTooltip="Opcional. Lo que te cobró el proveedor. Si dejás el precio final vacío, se calcula automáticamente sumando el margen del producto."
-        >info_outline</mat-icon>
+          aria-label="Información sobre costo de referencia"
+        >
+          <mat-icon>info_outline</mat-icon>
+        </button>
       </mat-form-field>
 
       <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
         <mat-label>Precio final de venta</mat-label>
         <span matTextPrefix class="currency-prefix">$</span>
         <input matInput type="number" min="0.01" step="0.01" formControlName="price" placeholder="Auto con margen">
-        <mat-icon
+        <button
+          mat-icon-button
           matIconSuffix
+          type="button"
           class="field-info-icon"
+          #priceTip="matTooltip"
+          (click)="$event.stopPropagation(); priceTip.toggle()"
           matTooltip="El precio al público en el mostrador. Podés escribir el monto exacto que elijas o dejarlo vacío para calcularlo desde el costo."
-        >info_outline</mat-icon>
+          aria-label="Información sobre precio final de venta"
+        >
+          <mat-icon>info_outline</mat-icon>
+        </button>
         @if (priceForm.controls.price.invalid && (priceForm.controls.price.touched || priceForm.controls.price.dirty)) {
           <mat-error>Ingresá un precio mayor que 0</mat-error>
         }

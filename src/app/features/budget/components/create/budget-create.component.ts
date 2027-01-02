@@ -255,7 +255,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
             this.isDownloadingPdf.set(false);
             const clientName = payload.client_name || 'cliente';
             this.budgetService.triggerPdfDownload(blob, `presupuesto_${clientName.toLowerCase().replace(/\s+/g, '_')}_${budgetId || 'nuevo'}.pdf`);
-            this.snackBar.showSnackBar('Presupuesto guardado y PDF descargado con éxito', 'success-snackbar', 3000, 'end', 'top');
+            this.snackBar.showSnackBar('Presupuesto guardado y PDF generado', 'success-snackbar', 3000, 'end', 'top');
             this.router.navigate(['/budgets']);
           },
           error: () => {

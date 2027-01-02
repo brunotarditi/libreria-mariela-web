@@ -5,10 +5,6 @@
       <app-title title="Configuración" icon="settings"></app-title>
       <p>Administrá los datos del negocio y los valores predeterminados de la operación.</p>
     </div>
-    <button mat-stroked-button type="button" (click)="loadSettings()" [disabled]="isLoading() || isSaving()">
-      <mat-icon>refresh</mat-icon>
-      Actualizar
-    </button>
   </div>
 
   @if (isLoading()) {

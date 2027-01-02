@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TitleComponent } from '@shared/components/title/title.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
+import { extractApiError } from '@shared/utils/error.utils';
 import { Router, ActivatedRoute } from '@angular/router';
 
 import { Observable } from 'rxjs';
@@ -81,7 +82,7 @@ export class CustomerComponent implements OnInit, ComponentCanDeactivate {
               contact_info: res.contact_info
             })
           },
-          error: (err) => this.snackBarService.showSnackBar(`Error al cargar el cliente: ${err}`, 'error-snackbar', 3000, 'end', 'top')
+          error: (err) => this.snackBarService.showSnackBar(extractApiError(err, 'Error al cargar el cliente'), 'error-snackbar', 3000, 'end', 'top')
         })
       }
     }
@@ -126,7 +127,7 @@ export class CustomerComponent implements OnInit, ComponentCanDeactivate {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.snackBarService.showSnackBar(`Error al actualizar el cliente: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+            this.snackBarService.showSnackBar(extractApiError(err, 'Error al actualizar el cliente'), 'error-snackbar', 3000, 'end', 'top');
           },
           complete: () => {
             this.isSubmitting.set(false);
@@ -141,7 +142,7 @@ export class CustomerComponent implements OnInit, ComponentCanDeactivate {
           },
           error: (err) => {
             this.isSubmitting.set(false);
-            this.snackBarService.showSnackBar(`Error al guardar el cliente: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+            this.snackBarService.showSnackBar(extractApiError(err, 'Error al guardar el cliente'), 'error-snackbar', 3000, 'end', 'top');
           },
           complete: () => {
             this.isSubmitting.set(false);
@@ -164,7 +165,7 @@ export class CustomerComponent implements OnInit, ComponentCanDeactivate {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.snackBarService.showSnackBar(`Error al guardar los clientes: ${err}`, 'error-snackbar', 3000, 'end', 'top');
+          this.snackBarService.showSnackBar(extractApiError(err, 'Error al guardar los clientes'), 'error-snackbar', 3000, 'end', 'top');
         },
         complete: () => {
           this.isSubmitting.set(false);

@@ -64,21 +64,17 @@
                 </div>
                 <div class="group-items">
                   @for (prod of results()!.products; track prod.id) {
-                    <div class="result-item" (click)="navigateTo('/products/detail/' + prod.id)">
+                    <div class="result-item" (click)="navigateTo(prod.route || '/products/detail/' + prod.id)">
                       <div class="item-icon-box product">
                         <mat-icon>store</mat-icon>
                       </div>
                       <div class="item-info">
-                        <span class="item-name">{{ prod.name }}</span>
-                        @if (prod.description) {
-                          <span class="item-detail">{{ prod.description }}</span>
+                        <span class="item-name">{{ prod.title }}</span>
+                        @if (prod.subtitle) {
+                          <span class="item-detail">{{ prod.subtitle }}</span>
                         }
                       </div>
-                      @if (prod.price !== undefined && prod.price !== null) {
-                        <div class="item-badge price">
-                          ${{ prod.price | number:'1.2-2' }}
-                        </div>
-                      }
+                      <span class="item-action-hint">Editar</span>
                       <mat-icon class="item-chevron">chevron_right</mat-icon>
                     </div>
                   }
@@ -95,14 +91,17 @@
                 </div>
                 <div class="group-items">
                   @for (brand of results()!.brands; track brand.id) {
-                    <div class="result-item" (click)="navigateTo('/brands/detail/' + brand.id)">
+                    <div class="result-item" (click)="navigateTo(brand.route || '/brands/detail/' + brand.id)">
                       <div class="item-icon-box brand">
                         <mat-icon>local_offer</mat-icon>
                       </div>
                       <div class="item-info">
-                        <span class="item-name">{{ brand.name }}</span>
+                        <span class="item-name">{{ brand.title }}</span>
+                        @if (brand.subtitle) {
+                          <span class="item-detail">{{ brand.subtitle }}</span>
+                        }
                       </div>
-                      <span class="item-action-hint">Ver detalle</span>
+                      <span class="item-action-hint">Editar</span>
                       <mat-icon class="item-chevron">chevron_right</mat-icon>
                     </div>
                   }
@@ -119,14 +118,17 @@
                 </div>
                 <div class="group-items">
                   @for (cat of results()!.categories; track cat.id) {
-                    <div class="result-item" (click)="navigateTo('/categories/detail/' + cat.id)">
+                    <div class="result-item" (click)="navigateTo(cat.route || '/categories/detail/' + cat.id)">
                       <div class="item-icon-box category">
                         <mat-icon>category</mat-icon>
                       </div>
                       <div class="item-info">
-                        <span class="item-name">{{ cat.name }}</span>
+                        <span class="item-name">{{ cat.title }}</span>
+                        @if (cat.subtitle) {
+                          <span class="item-detail">{{ cat.subtitle }}</span>
+                        }
                       </div>
-                      <span class="item-action-hint">Ver detalle</span>
+                      <span class="item-action-hint">Editar</span>
                       <mat-icon class="item-chevron">chevron_right</mat-icon>
                     </div>
                   }
@@ -143,17 +145,17 @@
                 </div>
                 <div class="group-items">
                   @for (sup of results()!.suppliers; track sup.id) {
-                    <div class="result-item" (click)="navigateTo('/suppliers/detail/' + sup.id)">
+                    <div class="result-item" (click)="navigateTo(sup.route || '/suppliers/detail/' + sup.id)">
                       <div class="item-icon-box supplier">
                         <mat-icon>shopping_bag</mat-icon>
                       </div>
                       <div class="item-info">
-                        <span class="item-name">{{ sup.name }}</span>
-                        @if (sup.contact) {
-                          <span class="item-detail">{{ sup.contact }}</span>
+                        <span class="item-name">{{ sup.title }}</span>
+                        @if (sup.subtitle) {
+                          <span class="item-detail">{{ sup.subtitle }}</span>
                         }
                       </div>
-                      <span class="item-action-hint">Ver detalle</span>
+                      <span class="item-action-hint">Editar</span>
                       <mat-icon class="item-chevron">chevron_right</mat-icon>
                     </div>
                   }
@@ -170,17 +172,17 @@
                 </div>
                 <div class="group-items">
                   @for (cust of results()!.customers; track cust.id) {
-                    <div class="result-item" (click)="navigateTo('/customers/detail/' + cust.id)">
+                    <div class="result-item" (click)="navigateTo(cust.route || '/customers/detail/' + cust.id)">
                       <div class="item-icon-box customer">
                         <mat-icon>person</mat-icon>
                       </div>
                       <div class="item-info">
-                        <span class="item-name">{{ cust.name }}</span>
-                        @if (cust.email) {
-                          <span class="item-detail">{{ cust.email }}</span>
+                        <span class="item-name">{{ cust.title }}</span>
+                        @if (cust.subtitle) {
+                          <span class="item-detail">{{ cust.subtitle }}</span>
                         }
                       </div>
-                      <span class="item-action-hint">Ver detalle</span>
+                      <span class="item-action-hint">Editar</span>
                       <mat-icon class="item-chevron">chevron_right</mat-icon>
                     </div>
                   }
