@@ -98,6 +98,10 @@ export class HelpTourOverlayComponent {
     this.helpGuide.close();
   }
 
+  disableAll(): void {
+    this.helpGuide.disableAllAutoGuides();
+  }
+
   private focusStepTarget(selector: string | undefined, shouldScroll: boolean): void {
     if (typeof window === 'undefined' || !selector) {
       this.spotlightRect.set(null);

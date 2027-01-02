@@ -140,6 +140,14 @@
   flex-wrap: wrap;
 }
 
+.tour-skip-all {
+  padding: 0 6px;
+  min-width: auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+  border-radius: 8px;
+}
+
 .tour-nav {
   display: flex;
   align-items: center;

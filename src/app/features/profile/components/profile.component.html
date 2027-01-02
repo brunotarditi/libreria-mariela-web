@@ -73,12 +73,12 @@
         <mat-icon>help_outline</mat-icon>
         <div>
           <strong>Guías de ayuda</strong>
-          <span>Volvé a ver las guías que ya descartaste.</span>
+          <span>{{ autoGuidesDisabled() ? 'Los tutoriales automáticos están desactivados.' : 'Volvé a ver las guías que ya descartaste.' }}</span>
         </div>
       </div>
       <button mat-stroked-button type="button" (click)="resetHelpGuides()">
         <mat-icon>restart_alt</mat-icon>
-        Reiniciar guías de ayuda
+        {{ autoGuidesDisabled() ? 'Activar guías de ayuda' : 'Reiniciar guías de ayuda' }}
       </button>
     </div>
   </mat-card>

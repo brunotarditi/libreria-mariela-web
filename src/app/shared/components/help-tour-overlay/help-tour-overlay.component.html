@@ -54,6 +54,7 @@
         </div>
 
         <div class="tour-footer">
+          <button mat-button type="button" class="tour-skip-all" (click)="disableAll()">Omitir tutoriales</button>
           <div class="tour-nav">
             @if (!isFirstStep()) {
               <button mat-stroked-button type="button" (click)="previous()">Anterior</button>
