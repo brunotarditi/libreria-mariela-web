@@ -34,7 +34,7 @@ export class SidebarComponent implements OnInit {
 
   listItems: Item[] = [
     {
-      name: 'Dashboard',
+      name: 'Inicio',
       icon: 'dashboard',
       route: '/dashboard',
       allowedRoles: ALLOWED_ROLES

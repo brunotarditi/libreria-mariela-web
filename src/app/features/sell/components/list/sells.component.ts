@@ -67,7 +67,7 @@ export class SellsComponent implements OnInit {
   ];
 
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Ventas' }
   ];
 

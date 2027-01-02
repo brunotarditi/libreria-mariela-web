@@ -1,13 +1,13 @@
-import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, QueryList, ViewChildren, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -19,6 +19,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcru
 import { DialogWarningComponent } from '@shared/components/dialog/warning/dialog-warning.component';
 import { ComponentCanDeactivate } from '@core/guards/pending-changes.guard';
 import { SnackBarService } from '@shared/services/snackbar.service';
+import { extractApiError } from '@shared/utils/error.utils';
 
 import { BudgetService } from '../../services/budget.service';
 import { CreateBudgetRequest } from '../../models/budget';
@@ -34,12 +35,12 @@ import { PriceListService } from '@features/price-list/services/price-list.servi
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    MatAutocompleteModule,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
     MatInputModule,
     MatFormFieldModule,
-    MatSelectModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
     TitleComponent,
@@ -57,6 +58,10 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
   private readonly productService = inject(ProductService);
   private readonly customerService = inject(CustomerService);
   private readonly priceListService = inject(PriceListService);
+
+  @ViewChildren('productInput') productInputs!: QueryList<ElementRef<HTMLInputElement>>;
+  @ViewChildren('qtyInput') qtyInputs!: QueryList<ElementRef<HTMLInputElement>>;
+  @ViewChildren('priceInput') priceInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
   readonly isSubmitting = signal<boolean>(false);
   readonly isDownloadingPdf = signal<boolean>(false);
@@ -83,7 +88,6 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
 
   ngOnInit(): void {
     this.loadCatalogData();
-    // Start with 1 item row pristine
     this.items.push(this.createItemRow());
     this.budgetForm.markAsPristine();
 
@@ -103,7 +107,6 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
       error: () => {}
     });
 
-    // Load prices from backend price lists
     this.priceListService.getAll().subscribe({
       next: (prices) => {
         if (Array.isArray(prices)) {
@@ -124,10 +127,13 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
     });
   }
 
-  addItem(): void {
+  addItem(focusNewRow = false): void {
     this.items.push(this.createItemRow());
     this.budgetForm.markAsDirty();
     this.recalculateTotal();
+    if (focusNewRow) {
+      this.focusField(this.productInputs, this.items.length - 1);
+    }
   }
 
   removeItem(index: number): void {
@@ -140,25 +146,84 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
     this.recalculateTotal();
   }
 
-  onProductSelect(index: number, event: any): void {
-    const productId = event.value;
-    if (!productId) return;
+  filteredProducts(index: number): ProductData[] {
+    const raw = String(this.items.at(index)?.get('product_name')?.value || '');
+    const query = this.normalizeText(raw);
+    const list = this.products();
+    if (!query) return list.slice(0, 12);
 
-    const prod = this.products().find(p => p.id === productId);
-    if (prod) {
-      const row = this.items.at(index);
-      const patchData: { product_name: string; unit_price?: number } = {
-        product_name: prod.name
-      };
-
-      if (this.productPrices.has(prod.id)) {
-        patchData.unit_price = this.productPrices.get(prod.id);
+    const matches: ProductData[] = [];
+    for (const prod of list) {
+      const haystack = this.normalizeText(`${prod.name} ${prod.code || ''} ${prod.brand_name || ''} ${prod.category_name || ''}`);
+      if (haystack.includes(query)) {
+        matches.push(prod);
+        if (matches.length >= 15) break;
       }
-
-      row.patchValue(patchData);
-      this.budgetForm.markAsDirty();
-      this.recalculateTotal();
     }
+    return matches;
+  }
+
+  filteredCustomers(): Customer[] {
+    const query = this.normalizeText(String(this.budgetForm.get('client_name')?.value || ''));
+    const list = this.customers();
+    if (!query) return list.slice(0, 8);
+    return list.filter(c => this.normalizeText(c.name).includes(query)).slice(0, 8);
+  }
+
+  readonly displayProductName = (value: ProductData | string | null): string => {
+    if (!value) return '';
+    return typeof value === 'string' ? value : value.name;
+  };
+
+  getProductPrice(productId: number): number | null {
+    return this.productPrices.has(productId) ? (this.productPrices.get(productId) ?? null) : null;
+  }
+
+  onProductAutocompleteSelected(index: number, event: MatAutocompleteSelectedEvent): void {
+    const prod = event.option.value as ProductData | string;
+    if (!prod || typeof prod === 'string') return;
+
+    const row = this.items.at(index);
+    const patchData: { product_id: number; product_name: string; unit_price?: number } = {
+      product_id: prod.id,
+      product_name: prod.name
+    };
+    if (this.productPrices.has(prod.id)) {
+      patchData.unit_price = this.productPrices.get(prod.id);
+    }
+    row.patchValue(patchData);
+    this.budgetForm.markAsDirty();
+    this.recalculateTotal();
+    this.focusField(this.qtyInputs, index, true);
+  }
+
+  onProductInput(index: number): void {
+    const row = this.items.at(index);
+    if (row?.get('product_id')?.value !== null) {
+      row.patchValue({ product_id: null }, { emitEvent: false });
+    }
+  }
+
+  onQtyEnter(index: number, event: Event): void {
+    event.preventDefault();
+    this.focusField(this.priceInputs, index, true);
+  }
+
+  onPriceEnter(index: number, event: Event): void {
+    event.preventDefault();
+    const currentName = String(this.items.at(index)?.get('product_name')?.value || '').trim();
+    if (index === this.items.length - 1) {
+      if (currentName) {
+        this.addItem(true);
+      }
+    } else {
+      this.focusField(this.productInputs, index + 1);
+    }
+  }
+
+  selectInputText(event: FocusEvent): void {
+    const input = event.target as HTMLInputElement | null;
+    input?.select();
   }
 
   selectCustomer(name: string): void {
@@ -193,7 +258,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
       client_name: this.budgetForm.value.client_name.trim(),
       description: (this.budgetForm.value.description || '').trim(),
       items: this.items.controls.map(ctrl => ({
-        product_name: ctrl.get('product_name')?.value.trim(),
+        product_name: String(ctrl.get('product_name')?.value || '').trim(),
         quantity: Number(ctrl.get('quantity')?.value),
         unit_price: Number(ctrl.get('unit_price')?.value)
       }))
@@ -203,12 +268,12 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
   onSubmit(): void {
     if (this.budgetForm.invalid || this.isSubmitting()) {
       this.budgetForm.markAllAsTouched();
-      this.snackBar.showSnackBar('Completa los campos obligatorios del presupuesto', 'error-snackbar', 3000, 'end', 'top');
+      this.snackBar.showSnackBar('Completá los campos obligatorios del presupuesto', 'error-snackbar', 3000, 'end', 'top');
       return;
     }
 
     if (this.items.length === 0) {
-      this.snackBar.showSnackBar('Agrega al menos un ítem al presupuesto', 'error-snackbar', 3000, 'end', 'top');
+      this.snackBar.showSnackBar('Agregá al menos un ítem al presupuesto', 'error-snackbar', 3000, 'end', 'top');
       return;
     }
 
@@ -224,8 +289,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        const msg = err.error?.error || err.error?.message || err.message || 'Error al guardar presupuesto';
-        this.snackBar.showSnackBar(`Error: ${msg}`, 'error-snackbar', 3500, 'end', 'top');
+        this.snackBar.showSnackBar(extractApiError(err, 'Error al guardar el presupuesto'), 'error-snackbar', 3500, 'end', 'top');
       }
     });
   }
@@ -233,12 +297,12 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
   saveAndDownloadPdf(): void {
     if (this.budgetForm.invalid || this.isSubmitting() || this.isDownloadingPdf()) {
       this.budgetForm.markAllAsTouched();
-      this.snackBar.showSnackBar('Completa los datos del presupuesto para generar el PDF', 'error-snackbar', 3000, 'end', 'top');
+      this.snackBar.showSnackBar('Completá los datos del presupuesto para generar el PDF', 'error-snackbar', 3000, 'end', 'top');
       return;
     }
 
     if (this.items.length === 0) {
-      this.snackBar.showSnackBar('Agrega al menos un ítem al presupuesto', 'error-snackbar', 3000, 'end', 'top');
+      this.snackBar.showSnackBar('Agregá al menos un ítem al presupuesto', 'error-snackbar', 3000, 'end', 'top');
       return;
     }
 
@@ -267,16 +331,16 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
       },
       error: (err) => {
         this.isDownloadingPdf.set(false);
-        const msg = err.error?.error || err.error?.message || err.message || 'Error al guardar el presupuesto';
-        this.snackBar.showSnackBar(`Error: ${msg}`, 'error-snackbar', 3500, 'end', 'top');
+        this.snackBar.showSnackBar(extractApiError(err, 'Error al guardar el presupuesto'), 'error-snackbar', 3500, 'end', 'top');
       }
     });
   }
 
   get breadcrumbs(): BreadcrumbItem[] {
     return [
+      { label: 'Inicio', route: '/dashboard' },
       { label: 'Presupuestos', route: '/budgets' },
-      { label: 'Nuevo Presupuesto' }
+      { label: 'Nuevo presupuesto' }
     ];
   }
 
@@ -292,7 +356,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
     const dialogRef = this.dialog.open(DialogWarningComponent, {
       data: {
         title: 'Presupuesto sin guardar',
-        message: 'Tienes datos o modificaciones sin guardar en el presupuesto. Si sales ahora, se perderán los cambios ingresados.',
+        message: 'Tenés datos o modificaciones sin guardar en el presupuesto. Si salís ahora, se perderán los cambios ingresados.',
         confirmText: 'Salir sin guardar',
         cancelText: 'Continuar editando',
         isDestructive: true,
@@ -313,7 +377,7 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
       const dialogRef = this.dialog.open(DialogWarningComponent, {
         data: {
           title: 'Presupuesto sin guardar',
-          message: 'Tienes datos o modificaciones sin guardar en el presupuesto. Si sales ahora, se perderán los cambios ingresados.',
+          message: 'Tenés datos o modificaciones sin guardar en el presupuesto. Si salís ahora, se perderán los cambios ingresados.',
           confirmText: 'Salir sin guardar',
           cancelText: 'Continuar editando',
           isDestructive: true,
@@ -328,5 +392,25 @@ export class BudgetCreateComponent implements OnInit, ComponentCanDeactivate {
     } else {
       this.router.navigate(['/budgets']);
     }
+  }
+
+  private focusField(list: QueryList<ElementRef<HTMLInputElement>>, index: number, selectAll = false): void {
+    setTimeout(() => {
+      const target = list.get(index)?.nativeElement;
+      if (target) {
+        target.focus();
+        if (selectAll) {
+          target.select();
+        }
+      }
+    }, 0);
+  }
+
+  private normalizeText(value: string): string {
+    return value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
   }
 }

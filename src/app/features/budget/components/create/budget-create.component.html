@@ -9,7 +9,7 @@
   </div>
 
   <div class="header-actions">
-    <button mat-stroked-button class="btn-pdf" type="button" (click)="saveAndDownloadPdf()" [disabled]="budgetForm.invalid || isDownloadingPdf() || isSubmitting()" [matTooltip]="budgetForm.invalid ? 'Completa el cliente y al menos un ítem para generar el PDF' : 'Guardar y descargar presupuesto en PDF'">
+    <button mat-stroked-button class="btn-pdf" type="button" (click)="saveAndDownloadPdf()" [disabled]="budgetForm.invalid || isDownloadingPdf() || isSubmitting()" [matTooltip]="budgetForm.invalid ? 'Completá el cliente y al menos un ítem para generar el PDF' : 'Guardar y descargar presupuesto en PDF'">
       <ng-container>
         @if (isDownloadingPdf()) {
           <mat-spinner diameter="18"></mat-spinner>
@@ -31,12 +31,21 @@
       <span>Datos del cliente y presupuesto</span>
     </mat-card-title>
     <mat-card-content class="card-content-grid">
-      <!-- Client Selector / Input -->
       <div class="field-col">
         <mat-form-field appearance="outline" hideRequiredMarker class="w100">
           <mat-label>Nombre del cliente</mat-label>
-          <input matInput formControlName="client_name" placeholder="Ej. Juan Pérez o Escuela Pompeya" required>
+          <input
+            matInput
+            formControlName="client_name"
+            [matAutocomplete]="customerAuto"
+            placeholder="Ej. Juan Pérez o Escuela Pompeya"
+            required>
           <mat-icon matIconPrefix class="field-icon">badge</mat-icon>
+          <mat-autocomplete #customerAuto="matAutocomplete" autoActiveFirstOption>
+            @for (cust of filteredCustomers(); track cust.ID) {
+              <mat-option [value]="cust.name">{{ cust.name }}</mat-option>
+            }
+          </mat-autocomplete>
           @if (budgetForm.get('client_name')?.hasError('required') && budgetForm.get('client_name')?.touched) {
             <mat-error>El cliente es <strong>requerido</strong></mat-error>
           }
@@ -56,7 +65,6 @@
         }
       </div>
 
-      <!-- Description / Purpose -->
       <div class="field-col">
         <mat-form-field appearance="outline" class="w100">
           <mat-label>Descripción o concepto</mat-label>
@@ -74,16 +82,16 @@
         <mat-icon class="card-title-icon">format_list_bulleted</mat-icon>
         <span class="card-title-text">Artículos del presupuesto</span>
         <span class="badge-count">{{ items.length }} ítem{{ items.length > 1 ? 's' : '' }}</span>
+        <span class="keyboard-hint">Escribí para buscar, usá Tab para avanzar y Enter en precio para agregar otra línea.</span>
       </div>
 
-      <button mat-flat-button class="btn-add-item" type="button" (click)="addItem()">
+      <button mat-flat-button class="btn-add-item" type="button" (click)="addItem(true)">
         <mat-icon>add</mat-icon>
         <span>Agregar ítem</span>
       </button>
     </div>
 
     <div class="items-list" formArrayName="items">
-      <!-- Column headers -->
       <div class="item-row header-row">
         <span class="col-product">Producto / concepto</span>
         <span class="col-qty">Cantidad</span>
@@ -94,53 +102,85 @@
 
       @for (item of items.controls; track $index; let i = $index) {
         <div class="item-row" [formGroupName]="i">
-          <!-- Product Name / Catalog Selector -->
           <div class="col-product">
-            <mat-form-field appearance="outline" hideRequiredMarker class="w100 no-subscript">
-              <mat-label>Nombre del artículo</mat-label>
-              <input matInput formControlName="product_name" placeholder="Ej. Cuaderno Rivadavia A4" required>
+            <mat-form-field appearance="outline" hideRequiredMarker class="w100 no-subscript" subscriptSizing="dynamic">
+              <mat-icon matIconPrefix class="search-prefix-icon">search</mat-icon>
+              <input
+                #productInput
+                matInput
+                formControlName="product_name"
+                [matAutocomplete]="productAuto"
+                (input)="onProductInput(i)"
+                placeholder="Buscar en el catálogo o escribir artículo..."
+                required>
+              <mat-autocomplete
+                #productAuto="matAutocomplete"
+                autoActiveFirstOption
+                [displayWith]="displayProductName"
+                (optionSelected)="onProductAutocompleteSelected(i, $event)">
+                @for (prod of filteredProducts(i); track prod.id) {
+                  <mat-option [value]="prod">
+                    <div class="product-option">
+                      <div class="product-option-main">
+                        <span class="product-option-name">{{ prod.name }}</span>
+                        <span class="product-option-meta">
+                          {{ prod.brand_name || 'Sin marca' }} · {{ prod.category_name || 'Catálogo' }}
+                        </span>
+                      </div>
+                      @if (getProductPrice(prod.id); as price) {
+                        <span class="product-option-price">$ {{ price | number:'1.2-2' }}</span>
+                      }
+                    </div>
+                  </mat-option>
+                }
+              </mat-autocomplete>
             </mat-form-field>
-
-            <!-- Quick pick from catalog dropdown if products exist -->
-            @if (products().length > 0) {
-              <div class="product-picker">
-                <mat-form-field appearance="outline" class="w100 no-subscript" subscriptSizing="dynamic">
-                  <mat-label>Elegir del catálogo</mat-label>
-                  <mat-select (selectionChange)="onProductSelect(i, $event)" class="catalog-select">
-                    @for (prod of products(); track prod.id) {
-                      <mat-option [value]="prod.id">
-                        {{ prod.name }} ({{ prod.category_name || 'Catálogo' }})
-                      </mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-            }
           </div>
 
-          <!-- Quantity -->
           <div class="col-qty">
-            <mat-form-field appearance="outline" class="w100 no-subscript">
-              <input matInput type="number" formControlName="quantity" min="1" required>
+            <mat-form-field appearance="outline" class="w100 no-subscript" subscriptSizing="dynamic">
+              <input
+                #qtyInput
+                matInput
+                type="number"
+                formControlName="quantity"
+                min="1"
+                required
+                (focus)="selectInputText($event)"
+                (keydown.enter)="onQtyEnter(i, $event)">
             </mat-form-field>
           </div>
 
-          <!-- Unit Price -->
           <div class="col-price">
-            <mat-form-field appearance="outline" class="w100 no-subscript">
+            <mat-form-field appearance="outline" class="w100 no-subscript" subscriptSizing="dynamic">
               <span matTextPrefix class="prefix-currency">$</span>
-              <input matInput type="number" formControlName="unit_price" min="0" step="50" required>
+              <input
+                #priceInput
+                matInput
+                type="number"
+                formControlName="unit_price"
+                min="0"
+                step="50"
+                required
+                (focus)="selectInputText($event)"
+                (keydown.enter)="onPriceEnter(i, $event)">
             </mat-form-field>
           </div>
 
-          <!-- Subtotal -->
           <div class="col-subtotal">
             <span class="subtotal-val">$ {{ getItemSubtotal(i) | number:'1.2-2' }}</span>
           </div>
 
-          <!-- Remove Item Button -->
           <div class="col-actions">
-            <button mat-icon-button type="button" class="btn-remove-row" (click)="removeItem(i)" matTooltip="Quitar ítem" [disabled]="items.length <= 1">
+            <button
+              mat-icon-button
+              type="button"
+              tabindex="-1"
+              class="btn-remove-row"
+              (click)="removeItem(i)"
+              matTooltip="Quitar ítem"
+              aria-label="Quitar ítem"
+              [disabled]="items.length <= 1">
               <mat-icon>delete_outline</mat-icon>
             </button>
           </div>

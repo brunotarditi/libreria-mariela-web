@@ -40,7 +40,7 @@ export class ProfileComponent {
   readonly roles = this.authService.roles;
 
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Mi perfil' }
   ];
 

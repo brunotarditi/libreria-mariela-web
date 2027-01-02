@@ -18,7 +18,7 @@ export class BrandsComponent implements OnInit {
   isLoading = signal<boolean>(true);
 
   breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Catálogo' },
     { label: 'Marcas' }
   ];

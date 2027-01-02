@@ -1,4 +1,4 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -95,7 +95,7 @@ export class RestockListsComponent implements OnInit {
   readonly selectedItems = computed(() => this.selectedList()?.items || []);
   readonly checkedCount = computed(() => this.selectedItems().filter(item => this.isChecked(item)).length);
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Lista de reposición' }
   ];
 

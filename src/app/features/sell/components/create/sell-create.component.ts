@@ -103,7 +103,7 @@ export class SellCreateComponent implements OnInit, ComponentCanDeactivate {
   readonly selectedProductPrice = signal<number>(0);
 
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Ventas', route: '/sells' },
     { label: 'Punto de venta' }
   ];
