@@ -286,6 +286,8 @@ tbody tr:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-height: 200px;
   gap: 12px;
   padding: 42px 16px;
   color: var(--text-secondary);

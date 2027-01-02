@@ -2,7 +2,7 @@
 
 <div class="header">
   <div class="title-with-back">
-    <button mat-icon-button class="btn-back-nav" (click)="goBack()" matTooltip="Volver (Esc)" aria-label="Volver">
+    <button mat-icon-button class="btn-back-nav" (click)="goBack()" matTooltip="Volver (Esc)" matTooltipPosition="right" aria-label="Volver">
       <mat-icon>arrow_back</mat-icon>
     </button>
     <app-title title="Nuevo presupuesto" icon="receipt_long"></app-title>
@@ -85,7 +85,7 @@
         <span class="keyboard-hint">Escribí para buscar, usá Tab para avanzar y Enter en precio para agregar otra línea.</span>
       </div>
 
-      <button mat-flat-button class="btn-add-item" type="button" (click)="addItem(true)">
+      <button mat-flat-button class="btn-add-item" type="button" (click)="addItem(false)">
         <mat-icon>add</mat-icon>
         <span>Agregar ítem</span>
       </button>

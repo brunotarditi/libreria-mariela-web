@@ -18,6 +18,11 @@
     <mat-button-toggle value="completed">Completadas</mat-button-toggle>
   </mat-button-toggle-group>
 
+  @if (isLoading() && lists().length === 0) {
+    <div class="loading-state full-page-loading">
+      <app-pencil-loader size="md" title="Cargando listas de reposición..."></app-pencil-loader>
+    </div>
+  } @else {
   <div class="restock-layout">
     <mat-card class="lists-card">
       <div class="lists-heading">
@@ -29,8 +34,8 @@
 
       @if (isLoading()) {
         <div class="loading-state">
-        <app-pencil-loader size="sm" title="Cargando listas..."></app-pencil-loader>
-      </div>
+          <app-pencil-loader size="sm" title="Actualizando listas..."></app-pencil-loader>
+        </div>
       } @else if (lists().length > 0) {
         <div class="list-options">
           @for (list of lists(); track listId(list) ?? $index) {
@@ -206,4 +211,5 @@
       }
     </section>
   </div>
+  }
 </div>
