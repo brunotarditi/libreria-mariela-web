@@ -1,6 +1,24 @@
 export type AIImportAction = 'create' | 'update_price';
 export type AIImportMode = 'full' | 'filter' | 'update_only';
 
+
+export interface EditableAIParseItem extends AIParseItem {
+  selected: boolean;
+  sale_price: number;
+}
+
+export interface IndexedPreviewRow {
+  row: EditableAIParseItem;
+  index: number;
+}
+
+export interface ImportModeOption {
+  value: AIImportMode;
+  icon: string;
+  label: string;
+  description: string;
+}
+
 export interface AIParseOptions {
   defaultMargin?: number;
   mode?: AIImportMode;

@@ -108,9 +108,9 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="full-span">
-          <mat-label>Indicación adicional para la IA (opcional)</mat-label>
+          <mat-label>Regla de precios para la IA (opcional)</mat-label>
           <mat-icon matIconPrefix>tune</mat-icon>
-          <input matInput [formControl]="userHint" maxlength="200" placeholder="Ej: Usar PRECIO2 como costo, o los precios son por caja x12">
+          <input matInput [formControl]="userHint" maxlength="200" placeholder="Ej: Usar PRECIO 2 como costo, o los precios son por caja x12">
           @if (userHint.invalid && userHint.touched) {
             <mat-error>Máximo 200 caracteres</mat-error>
           }

@@ -236,6 +236,7 @@
 .preview-actions button,
 .result-actions button {
   min-height: 42px;
+  padding: 0 20px;
   border-radius: 8px;
   white-space: nowrap;
 }
@@ -249,6 +250,9 @@
 }
 
 .btn-content mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
   margin: 0;
 }
 

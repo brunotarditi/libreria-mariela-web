@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '@environments/environment';
 import { Product, ProductData } from '../model/product';
 import { Observable } from 'rxjs';
-import { AICommitItem, AICommitResponse, AIParseOptions, AIParseResponse } from '../models/ai-import';
+import { AICommitItem, AICommitResponse, AIParseOptions, AIParseResponse } from '../model/ai-import';
 
 @Injectable({
   providedIn: 'root'

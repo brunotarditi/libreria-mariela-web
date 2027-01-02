@@ -18,25 +18,8 @@ import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-l
 import { TitleComponent } from '@shared/components/title/title.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
 import { extractApiError } from '@shared/utils/error.utils';
-import { AICommitItem, AICommitResponse, AIImportAction, AIImportMode, AIParseItem } from '../../models/ai-import';
+import { AICommitItem, AICommitResponse, AIImportAction, AIImportMode, EditableAIParseItem, ImportModeOption, IndexedPreviewRow } from '../../model/ai-import';
 import { ProductService } from '../../service/product.service';
-
-interface EditableAIParseItem extends AIParseItem {
-  selected: boolean;
-  sale_price: number;
-}
-
-interface IndexedPreviewRow {
-  row: EditableAIParseItem;
-  index: number;
-}
-
-interface ImportModeOption {
-  value: AIImportMode;
-  icon: string;
-  label: string;
-  description: string;
-}
 
 const MAX_KEYWORD_CHIPS = 20;
 const MAX_KEYWORD_LENGTH = 40;
