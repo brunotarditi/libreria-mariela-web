@@ -1,4 +1,13 @@
 export type AIImportAction = 'create' | 'update_price';
+export type AIImportMode = 'full' | 'filter' | 'update_only';
+
+export interface AIParseOptions {
+  defaultMargin?: number;
+  mode?: AIImportMode;
+  keywords?: string;
+  pageRange?: string;
+  userHint?: string;
+}
 
 export interface AIParseItem {
   name: string;
@@ -16,6 +25,7 @@ export interface AIParseItem {
 
 export interface AIParseResponse {
   source_type: string;
+  mode?: AIImportMode;
   default_margin: number;
   items: AIParseItem[];
   warnings: string[];

@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '@environments/environment';
 import { Product, ProductData } from '../model/product';
 import { Observable } from 'rxjs';
-import { AICommitItem, AICommitResponse, AIParseResponse } from '../models/ai-import';
+import { AICommitItem, AICommitResponse, AIParseOptions, AIParseResponse } from '../models/ai-import';
 
 @Injectable({
   providedIn: 'root'
@@ -53,11 +53,23 @@ export class ProductService {
     return this.httpClient.post<string>(this.api + 'products/import', formData)
   }
 
-  parseWithAI(file: File, defaultMargin?: number): Observable<AIParseResponse> {
+  parseWithAI(file: File, options: AIParseOptions = {}): Observable<AIParseResponse> {
     const formData = new FormData();
     formData.append('file', file);
-    if (defaultMargin !== undefined) {
-      formData.append('default_margin', String(defaultMargin));
+    if (options.defaultMargin !== undefined) {
+      formData.append('default_margin', String(options.defaultMargin));
+    }
+    if (options.mode) {
+      formData.append('mode', options.mode);
+    }
+    if (options.keywords?.trim()) {
+      formData.append('keywords', options.keywords.trim());
+    }
+    if (options.pageRange?.trim()) {
+      formData.append('page_range', options.pageRange.trim());
+    }
+    if (options.userHint?.trim()) {
+      formData.append('user_hint', options.userHint.trim());
     }
     return this.httpClient.post<AIParseResponse>(this.api + 'products/ai-parse', formData);
   }

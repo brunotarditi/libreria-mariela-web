@@ -15,12 +15,24 @@ import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcru
 import { TitleComponent } from '@shared/components/title/title.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
 import { extractApiError } from '@shared/utils/error.utils';
-import { AICommitItem, AICommitResponse, AIImportAction, AIParseItem } from '../../models/ai-import';
+import { AICommitItem, AICommitResponse, AIImportAction, AIImportMode, AIParseItem } from '../../models/ai-import';
 import { ProductService } from '../../service/product.service';
 
 interface EditableAIParseItem extends AIParseItem {
   selected: boolean;
   sale_price: number;
+}
+
+interface IndexedPreviewRow {
+  row: EditableAIParseItem;
+  index: number;
+}
+
+interface ImportModeOption {
+  value: AIImportMode;
+  icon: string;
+  label: string;
+  description: string;
 }
 
 @Component({
@@ -54,16 +66,62 @@ export class ProductAIImportComponent {
   readonly rows = signal<EditableAIParseItem[]>([]);
   readonly warnings = signal<string[]>([]);
   readonly sourceType = signal('');
+  readonly importMode = signal<AIImportMode>('full');
   readonly defaultMargin = this.fb.control<number | null>(null, [Validators.min(0), Validators.max(999.99)]);
+  readonly keywords = this.fb.control<string>('', [Validators.maxLength(300)]);
+  readonly pageRange = this.fb.control<string>('', [Validators.pattern(/^\s*(\d+(-\d+)?(\s*,\s*\d+(-\d+)?)*)?\s*$/)]);
+  readonly userHint = this.fb.control<string>('', [Validators.maxLength(200)]);
   readonly isAnalyzing = signal(false);
   readonly isImporting = signal(false);
   readonly isDragging = signal(false);
   readonly result = signal<AICommitResponse | null>(null);
+  readonly previewSearch = signal('');
+  readonly actionFilter = signal<'all' | AIImportAction>('all');
   readonly acceptedTypes = '.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.webp';
+
+  readonly modeOptions: ImportModeOption[] = [
+    {
+      value: 'full',
+      icon: 'receipt_long',
+      label: 'Archivo completo',
+      description: 'Ideal para remitos, facturas o fotos de pedidos.'
+    },
+    {
+      value: 'filter',
+      icon: 'filter_alt',
+      label: 'Filtrar lista grande',
+      description: 'Elegí productos por palabras clave o páginas del PDF.'
+    },
+    {
+      value: 'update_only',
+      icon: 'price_change',
+      label: 'Solo actualizar precios',
+      description: 'Actualiza únicamente productos que ya vendés.'
+    }
+  ];
+
+  readonly isPdfFile = computed(() => this.file()?.name.toLowerCase().endsWith('.pdf') ?? false);
   readonly selectedCount = computed(() => this.rows().filter(row => row.selected).length);
   readonly newCount = computed(() => this.rows().filter(row => row.action === 'create').length);
   readonly updateCount = computed(() => this.rows().filter(row => row.action === 'update_price').length);
   readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every(row => row.selected));
+
+  readonly visibleRows = computed<IndexedPreviewRow[]>(() => {
+    const query = this.previewSearch().trim().toLowerCase();
+    const filter = this.actionFilter();
+    const list: IndexedPreviewRow[] = [];
+    const current = this.rows();
+    for (let index = 0; index < current.length; index++) {
+      const row = current[index];
+      if (filter !== 'all' && row.action !== filter) continue;
+      if (query) {
+        const haystack = `${row.name} ${row.brand_name} ${row.category_name} ${row.code} ${row.sku}`.toLowerCase();
+        if (!haystack.includes(query)) continue;
+      }
+      list.push({ row, index });
+    }
+    return list;
+  });
 
   readonly breadcrumbs: BreadcrumbItem[] = [
     { label: 'Dashboard', route: '/dashboard' },
@@ -76,6 +134,10 @@ export class ProductAIImportComponent {
       next: settings => this.defaultMargin.setValue(settings.default_profit_margin ?? null),
       error: () => {}
     });
+  }
+
+  selectMode(mode: AIImportMode): void {
+    this.importMode.set(mode);
   }
 
   onFileSelected(event: Event): void {
@@ -104,14 +166,34 @@ export class ProductAIImportComponent {
   analyze(): void {
     const file = this.file();
     if (!file || this.isAnalyzing()) return;
-    if (this.defaultMargin.invalid) {
+    if (this.defaultMargin.invalid || this.pageRange.invalid || this.userHint.invalid) {
       this.defaultMargin.markAsTouched();
+      this.pageRange.markAsTouched();
+      this.userHint.markAsTouched();
+      return;
+    }
+
+    const mode = this.importMode();
+    if (mode === 'filter' && !this.keywords.value?.trim() && (!this.isPdfFile() || !this.pageRange.value?.trim())) {
+      this.snackBar.showSnackBar(
+        'Ingresá al menos una palabra clave o un rango de páginas para filtrar la lista',
+        'error-snackbar',
+        4000,
+        'end',
+        'top'
+      );
       return;
     }
 
     this.isAnalyzing.set(true);
     const margin = this.defaultMargin.value;
-    this.productService.parseWithAI(file, margin === null ? undefined : margin).subscribe({
+    this.productService.parseWithAI(file, {
+      defaultMargin: margin === null ? undefined : margin,
+      mode,
+      keywords: mode === 'filter' ? (this.keywords.value ?? '') : '',
+      pageRange: this.isPdfFile() ? (this.pageRange.value ?? '') : '',
+      userHint: this.userHint.value ?? ''
+    }).subscribe({
       next: response => {
         this.rows.set((response.items || []).map(item => ({
           ...item,
@@ -120,6 +202,8 @@ export class ProductAIImportComponent {
         })));
         this.warnings.set(response.warnings || []);
         this.sourceType.set(response.source_type || '');
+        this.previewSearch.set('');
+        this.actionFilter.set('all');
         this.isAnalyzing.set(false);
         this.step.set(2);
       },
@@ -137,7 +221,10 @@ export class ProductAIImportComponent {
   }
 
   toggleAll(checked: boolean): void {
-    this.rows.update(rows => rows.map(row => ({ ...row, selected: checked })));
+    const visibleIndices = new Set(this.visibleRows().map(entry => entry.index));
+    this.rows.update(rows =>
+      rows.map((row, index) => (visibleIndices.has(index) ? { ...row, selected: checked } : row))
+    );
   }
 
   toggleRow(index: number, checked: boolean): void {
@@ -206,6 +293,8 @@ export class ProductAIImportComponent {
     this.rows.set([]);
     this.warnings.set([]);
     this.result.set(null);
+    this.previewSearch.set('');
+    this.actionFilter.set('all');
     this.step.set(1);
   }
 
