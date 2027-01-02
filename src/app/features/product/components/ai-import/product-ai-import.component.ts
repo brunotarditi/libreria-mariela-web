@@ -117,7 +117,7 @@ export class ProductAIImportComponent {
   });
 
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Productos', route: '/products' },
     { label: 'Importar con IA' }
   ];

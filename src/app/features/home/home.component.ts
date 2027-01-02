@@ -75,7 +75,7 @@ export class HomeComponent implements OnInit {
       tag: 'Productividad',
       title: 'Operaciones en Lote',
       description: 'Selección múltiple, eliminación segura con confirmación y exportación compatible con Excel en un clic.',
-      buttonText: 'Ir al Dashboard',
+      buttonText: 'Ir al inicio',
       route: '/dashboard'
     }
   ];

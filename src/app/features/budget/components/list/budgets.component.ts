@@ -56,7 +56,7 @@ export class BudgetsComponent implements OnInit {
   readonly displayedColumns: string[] = ['id', 'client_name', 'description', 'items_count', 'total', 'created_at', 'actions'];
 
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Presupuestos' }
   ];
 

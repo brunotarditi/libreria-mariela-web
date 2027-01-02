@@ -52,7 +52,7 @@ export class SettingsComponent implements OnInit {
   });
 
   readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Inicio', route: '/dashboard' },
     { label: 'Configuración' }
   ];
 
