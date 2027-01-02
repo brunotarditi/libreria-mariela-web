@@ -4,7 +4,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { GlobalSearchResult, SearchService } from '@core/services/search.service';
+import { SearchService } from '@core/services/search.service';
+import { GlobalSearchResult } from '@core/models/search';
 
 @Component({
   selector: 'app-global-search',

@@ -131,7 +131,7 @@ export class BudgetsComponent implements OnInit {
         this.downloadingPdfId.set(null);
         const filename = `presupuesto_${budget.client_name.toLowerCase().replace(/\s+/g, '_')}_${id || 'draft'}.pdf`;
         this.budgetService.triggerPdfDownload(blob, filename);
-        this.snackBar.showSnackBar('PDF descargado con éxito', 'success-snackbar', 2500, 'end', 'top');
+        this.snackBar.showSnackBar('PDF generado', 'success-snackbar', 2500, 'end', 'top');
       },
       error: () => {
         this.downloadingPdfId.set(null);

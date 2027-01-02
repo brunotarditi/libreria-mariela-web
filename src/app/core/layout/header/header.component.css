@@ -146,15 +146,49 @@ mat-icon {
 }
 
 @media (max-width: 640px) {
+  .top {
+    justify-content: flex-start;
+    padding: 6px 2px;
+    gap: 6px;
+  }
+
   .top .center {
-    max-width: 40px;
+    flex: 0 0 auto;
+    margin-left: auto;
+    max-width: 36px;
+  }
+
+  .top .right {
+    gap: 6px;
+  }
+
+  .top .right .mat-mdc-icon-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .top .right .mat-mdc-icon-button mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
   }
 
   .btn-search-trigger {
-    width: 38px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     justify-content: center;
     border-radius: 50%;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
   }
 
   .search-trigger-text,

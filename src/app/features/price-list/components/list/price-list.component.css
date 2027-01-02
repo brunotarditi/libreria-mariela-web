@@ -94,11 +94,22 @@
 }
 
 .field-info-icon {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  margin-right: 4px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--text-secondary);
+  cursor: help;
+}
+
+.field-info-icon mat-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--text-secondary);
-  cursor: help;
+  line-height: 18px;
 }
 
 .submit-button {
@@ -216,6 +227,29 @@ th {
 
 tbody tr:hover {
   background: var(--surface-hover);
+}
+
+@media (max-width: 600px) {
+  .price-form-card,
+  .history-card {
+    padding: 12px !important;
+  }
+
+  th,
+  td {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  td:first-child {
+    max-width: 145px;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  th {
+    font-size: 10.5px;
+  }
 }
 
 .numeric {

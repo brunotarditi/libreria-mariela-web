@@ -21,4 +21,25 @@
   font-weight: 500;
   color: var(--text-color);
   margin-left: 10px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+@media (max-width: 600px) {
+  .title {
+    margin: 10px 0 14px 0;
+  }
+
+  .title mat-icon {
+    height: 28px;
+    width: 28px;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .title .text {
+    font-size: 18px;
+    line-height: 1.25;
+    margin-left: 8px;
+  }
 }

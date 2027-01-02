@@ -37,12 +37,21 @@
   border-radius: 8px;
   font-weight: 500;
   height: 38px;
-  padding: 0 16px;
+  padding: 0 16px !important;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-create-sale mat-icon {
+  margin: 0 6px 0 0 !important;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
 }
 
 .btn-create-sale:hover {
@@ -220,18 +229,85 @@
 }
 
 .date-cell {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .cell-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
   color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .header-actions,
+  .btn-create-sale {
+    width: 100%;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kpi-card {
+    padding: 10px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .kpi-icon-wrapper {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .kpi-icon-wrapper mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .kpi-label {
+    font-size: 9.5px;
+    line-height: 1.2;
+  }
+
+  .kpi-value {
+    font-size: 15px;
+  }
+
+  .table-card {
+    padding: 12px !important;
+  }
+
+  .sales-table th,
+  .sales-table td {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .sales-table th {
+    font-size: 10.5px;
+  }
+
+  .date-cell {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .cell-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
 }
 
 .customer-cell {
