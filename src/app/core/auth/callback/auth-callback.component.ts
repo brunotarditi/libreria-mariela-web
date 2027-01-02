@@ -6,13 +6,14 @@ import { environment } from '@environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { TokenResponse } from '@core/models/login';
 import { MatCardModule } from '@angular/material/card';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 
 @Component({
   selector: 'app-auth-callback',
   templateUrl: './auth-callback.component.html',
   styleUrl: './auth-callback.component.css',
   standalone: true,
-  imports: [MatCardModule]
+  imports: [MatCardModule, PencilLoaderComponent]
 })
 export class AuthCallbackComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

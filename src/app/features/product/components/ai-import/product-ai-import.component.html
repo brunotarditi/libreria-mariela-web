@@ -65,9 +65,26 @@
       <div class="options-grid">
         @if (importMode() === 'filter') {
           <mat-form-field appearance="outline" hideRequiredMarker subscriptSizing="dynamic" class="full-span">
-            <mat-label>Palabras clave a buscar (separadas por coma)</mat-label>
+            <mat-label>Palabras clave o marcas a buscar</mat-label>
             <mat-icon matIconPrefix>search</mat-icon>
-            <input matInput [formControl]="keywords" placeholder="Ej: bic, cuaderno rivadavia, cartulina, abrochadora">
+            <mat-chip-grid #keywordGrid aria-label="Palabras clave de búsqueda">
+              @for (chip of keywordChips(); track chip) {
+                <mat-chip-row (removed)="removeKeywordChip(chip)">
+                  {{ chip }}
+                  <button matChipRemove type="button" [attr.aria-label]="'Quitar ' + chip">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip-row>
+              }
+              <input
+                placeholder="Escribí una palabra o marca y tocá Enter (ej: bic, maped, cartulina)"
+                [matChipInputFor]="keywordGrid"
+                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                [matChipInputAddOnBlur]="true"
+                (matChipInputTokenEnd)="addKeywordChip($event)"
+              />
+            </mat-chip-grid>
+            <mat-hint>Escribí cada término y presioná Enter (o pegá varios separados por coma).</mat-hint>
           </mat-form-field>
         }
 
@@ -116,8 +133,7 @@
 
       @if (isAnalyzing()) {
         <div class="processing-state">
-          <mat-spinner diameter="30"></mat-spinner>
-          <p>Analizando lista con IA, esto puede tardar unos segundos...</p>
+          <app-pencil-loader size="md" title="Analizando lista con IA..." subtitle="Esto puede tardar unos segundos"></app-pencil-loader>
         </div>
       }
     </mat-card>

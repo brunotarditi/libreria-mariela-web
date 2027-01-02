@@ -82,8 +82,7 @@
     <!-- Loading State -->
     @if (isLoading()) {
       <div class="loading-state">
-        <mat-spinner diameter="40"></mat-spinner>
-        <p>Cargando historial de ventas...</p>
+        <app-pencil-loader size="md" title="Cargando historial de ventas..."></app-pencil-loader>
       </div>
     } @else {
       <!-- Table Content -->

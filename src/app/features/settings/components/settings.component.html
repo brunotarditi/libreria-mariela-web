@@ -8,7 +8,9 @@
   </div>
 
   @if (isLoading()) {
-    <div class="loading-state"><mat-spinner diameter="36"></mat-spinner><span>Cargando configuración...</span></div>
+    <div class="loading-state">
+      <app-pencil-loader size="md" title="Cargando configuración..."></app-pencil-loader>
+    </div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="save()" class="settings-form">
       <mat-card class="settings-card">

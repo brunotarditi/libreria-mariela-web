@@ -17,6 +17,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { PAYMENT_METHODS } from '@core/constants/constants';
 import { TitleComponent } from '@shared/components/title/title.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcrumb/breadcrumb.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { DialogWarningComponent } from '@shared/components/dialog/warning/dialog-warning.component';
 import { ComponentCanDeactivate } from '@core/guards/pending-changes.guard';
 import { SnackBarService } from '@shared/services/snackbar.service';
@@ -43,6 +44,7 @@ import { PriceListService } from '@features/price-list/services/price-list.servi
     MatFormFieldModule,
     MatSelectModule,
     MatTooltipModule,
+    PencilLoaderComponent,
     MatProgressSpinnerModule,
     MatChipsModule,
     TitleComponent,

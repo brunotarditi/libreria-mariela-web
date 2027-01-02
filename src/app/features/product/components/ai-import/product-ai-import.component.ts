@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
+import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -12,6 +14,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { SettingsService } from '@features/settings/services/settings.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcrumb/breadcrumb.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { TitleComponent } from '@shared/components/title/title.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
 import { extractApiError } from '@shared/utils/error.utils';
@@ -35,6 +38,9 @@ interface ImportModeOption {
   description: string;
 }
 
+const MAX_KEYWORD_CHIPS = 20;
+const MAX_KEYWORD_LENGTH = 40;
+
 @Component({
   selector: 'app-product-ai-import',
   standalone: true,
@@ -44,11 +50,13 @@ interface ImportModeOption {
     MatButtonModule,
     MatCardModule,
     MatCheckboxModule,
+    MatChipsModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
     BreadcrumbComponent,
+    PencilLoaderComponent,
     TitleComponent
   ],
   templateUrl: './product-ai-import.component.html',
@@ -61,14 +69,16 @@ export class ProductAIImportComponent {
   private readonly snackBar = inject(SnackBarService);
   private readonly router = inject(Router);
 
+  readonly separatorKeysCodes = [ENTER, COMMA] as const;
+
   readonly step = signal<1 | 2 | 3>(1);
   readonly file = signal<File | null>(null);
   readonly rows = signal<EditableAIParseItem[]>([]);
   readonly warnings = signal<string[]>([]);
   readonly sourceType = signal('');
   readonly importMode = signal<AIImportMode>('full');
+  readonly keywordChips = signal<string[]>([]);
   readonly defaultMargin = this.fb.control<number | null>(null, [Validators.min(0), Validators.max(999.99)]);
-  readonly keywords = this.fb.control<string>('', [Validators.maxLength(300)]);
   readonly pageRange = this.fb.control<string>('', [Validators.pattern(/^\s*(\d+(-\d+)?(\s*,\s*\d+(-\d+)?)*)?\s*$/)]);
   readonly userHint = this.fb.control<string>('', [Validators.maxLength(200)]);
   readonly isAnalyzing = signal(false);
@@ -140,6 +150,35 @@ export class ProductAIImportComponent {
     this.importMode.set(mode);
   }
 
+  addKeywordChip(event: MatChipInputEvent): void {
+    const raw = (event.value || '').trim();
+    if (raw) {
+      const parts = raw
+        .split(/[,;\n]+/)
+        .map(part => part.trim().slice(0, MAX_KEYWORD_LENGTH))
+        .filter(Boolean);
+      if (parts.length > 0) {
+        this.keywordChips.update(current => {
+          const existing = new Set(current.map(item => item.toLowerCase()));
+          const next = [...current];
+          for (const part of parts) {
+            if (next.length >= MAX_KEYWORD_CHIPS) break;
+            if (!existing.has(part.toLowerCase())) {
+              existing.add(part.toLowerCase());
+              next.push(part);
+            }
+          }
+          return next;
+        });
+      }
+    }
+    event.chipInput.clear();
+  }
+
+  removeKeywordChip(chip: string): void {
+    this.keywordChips.update(chips => chips.filter(item => item !== chip));
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const selected = input.files?.[0];
@@ -174,9 +213,10 @@ export class ProductAIImportComponent {
     }
 
     const mode = this.importMode();
-    if (mode === 'filter' && !this.keywords.value?.trim() && (!this.isPdfFile() || !this.pageRange.value?.trim())) {
+    const keywordsValue = this.keywordChips().join(', ');
+    if (mode === 'filter' && !keywordsValue && (!this.isPdfFile() || !this.pageRange.value?.trim())) {
       this.snackBar.showSnackBar(
-        'Ingresá al menos una palabra clave o un rango de páginas para filtrar la lista',
+        'Agregá al menos una palabra clave o un rango de páginas para filtrar la lista',
         'error-snackbar',
         4000,
         'end',
@@ -190,7 +230,7 @@ export class ProductAIImportComponent {
     this.productService.parseWithAI(file, {
       defaultMargin: margin === null ? undefined : margin,
       mode,
-      keywords: mode === 'filter' ? (this.keywords.value ?? '') : '',
+      keywords: mode === 'filter' ? keywordsValue : '',
       pageRange: this.isPdfFile() ? (this.pageRange.value ?? '') : '',
       userHint: this.userHint.value ?? ''
     }).subscribe({

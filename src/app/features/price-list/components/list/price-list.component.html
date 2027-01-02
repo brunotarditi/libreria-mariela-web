@@ -134,8 +134,7 @@
 
     @if (isLoading()) {
       <div class="loading-state">
-        <mat-spinner diameter="38"></mat-spinner>
-        <span>Cargando precios...</span>
+        <app-pencil-loader size="md" title="Cargando precios..."></app-pencil-loader>
       </div>
     } @else if (prices().length > 0) {
       <div class="table-wrap">

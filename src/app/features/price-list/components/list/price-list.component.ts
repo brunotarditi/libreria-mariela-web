@@ -23,6 +23,7 @@ import { PurchaseService } from '@features/purchase/services/purchase.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcrumb/breadcrumb.component';
 import { DialogFormComponent } from '@shared/components/dialog/form/dialog-form.component';
 import { TitleComponent } from '@shared/components/title/title.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { FieldControlConfig } from '@shared/models/dialog';
 import { SnackBarService } from '@shared/services/snackbar.service';
 import { extractApiError } from '@shared/utils/error.utils';
@@ -43,6 +44,7 @@ import { PriceListService } from '../../services/price-list.service';
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    PencilLoaderComponent,
     MatSelectModule,
     MatTooltipModule,
     BreadcrumbComponent,

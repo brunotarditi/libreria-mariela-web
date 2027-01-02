@@ -28,7 +28,9 @@
       </div>
 
       @if (isLoading()) {
-        <div class="loading-state"><mat-spinner diameter="32"></mat-spinner><span>Cargando listas...</span></div>
+        <div class="loading-state">
+        <app-pencil-loader size="sm" title="Cargando listas..."></app-pencil-loader>
+      </div>
       } @else if (lists().length > 0) {
         <div class="list-options">
           @for (list of lists(); track listId(list) ?? $index) {
