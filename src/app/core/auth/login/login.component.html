@@ -1,19 +1,23 @@
 <mat-card class="login-card">
   <div class="login-header">
     <div class="login-logo-wrap">
-      <img src="assets/img/logo.png" alt="Librería Mariela" class="login-logo">
+      <img src="assets/img/logo.png" alt="Librería Mariela" class="login-logo" width="68" height="68" fetchpriority="high">
     </div>
     <div class="login-badge">
       <mat-icon>verified_user</mat-icon>
-      <span>Acceso Seguro</span>
+      <span>Acceso seguro</span>
     </div>
     <mat-card-title>Iniciar sesión</mat-card-title>
-    <p class="login-subtitle">Accede a la plataforma de gestión de Librería Mariela</p>
+    <p class="login-subtitle">Accedé a la plataforma de gestión de Librería Mariela</p>
   </div>
   <mat-card-content>
-    <button mat-flat-button class="btn-login" type="button" (click)="loginWithPeakAuth()">
-      <mat-icon class="btn-login-icon">login</mat-icon>
-      <span>Ingresar</span>
+    <button mat-flat-button class="btn-login" type="button" (click)="loginWithPeakAuth()" [disabled]="isRedirecting()">
+      @if (isRedirecting()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <mat-icon class="btn-login-icon">login</mat-icon>
+      }
+      <span>{{ isRedirecting() ? 'Redirigiendo...' : 'Ingresar' }}</span>
     </button>
     <p class="login-security-notice">
       <mat-icon>lock</mat-icon>

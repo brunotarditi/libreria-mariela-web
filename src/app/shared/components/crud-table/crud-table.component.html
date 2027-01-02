@@ -120,8 +120,7 @@
       <td class="mat-cell no-data" [attr.colspan]="displayedColumns().length">
         @if (isLoading()) {
           <div class="no-data-loading">
-            <mat-spinner diameter="36"></mat-spinner>
-            <span>Cargando datos...</span>
+            <app-pencil-loader size="sm" title="Cargando datos..."></app-pencil-loader>
           </div>
         } @else if (input.value) {
           <div class="no-data-search">

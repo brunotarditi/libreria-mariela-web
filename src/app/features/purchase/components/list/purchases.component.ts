@@ -21,6 +21,7 @@ import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcru
 import { DialogFormComponent } from '@shared/components/dialog/form/dialog-form.component';
 import { DialogWarningComponent } from '@shared/components/dialog/warning/dialog-warning.component';
 import { TitleComponent } from '@shared/components/title/title.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { FieldControlConfig } from '@shared/models/dialog';
 import { SnackBarService } from '@shared/services/snackbar.service';
 import { Product, ProductData } from '@features/product/model/product';
@@ -43,6 +44,7 @@ import { PaymentMethodLabelPipe } from '@shared/pipes/payment-method-label.pipe'
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
+    PencilLoaderComponent,
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,

@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { SEEN_GUIDES_KEY } from '@core/constants/constants';
+import { GUIDES_DISABLED_KEY, SEEN_GUIDES_KEY } from '@core/constants/constants';
 import { GENERAL_GUIDE, ModuleGuide, ROUTE_GUIDES } from '@core/data/help-guides';
 
 export type { ModuleGuide, ModuleGuideStep } from '@core/data/help-guides';
@@ -11,6 +11,7 @@ export class HelpGuideService {
   readonly activeGuide = signal<ModuleGuide | null>(null);
   readonly currentStepIndex = signal<number>(0);
   readonly isOpen = computed(() => this.activeGuide() !== null);
+  readonly autoGuidesDisabled = signal<boolean>(this.readAutoGuidesDisabled());
 
   private autoOpenTimer: number | null = null;
 
@@ -27,12 +28,12 @@ export class HelpGuideService {
 
   maybeOpenFirstVisitGuide(url: string): void {
     this.cancelPendingAutoOpen();
-    if (this.isOpen()) return;
+    if (this.autoGuidesDisabled() || this.isOpen()) return;
     const guide = this.guideForRoute(url) || GENERAL_GUIDE;
     if (this.isSeen(guide.key)) return;
 
     this.autoOpenTimer = window.setTimeout(() => {
-      if (!this.isOpen() && !this.isSeen(guide.key)) {
+      if (!this.autoGuidesDisabled() && !this.isOpen() && !this.isSeen(guide.key)) {
         this.currentStepIndex.set(0);
         this.activeGuide.set(guide);
       }
@@ -63,6 +64,14 @@ export class HelpGuideService {
     this.currentStepIndex.set(0);
   }
 
+  disableAllAutoGuides(): void {
+    this.cancelPendingAutoOpen();
+    localStorage.setItem(GUIDES_DISABLED_KEY, 'true');
+    this.autoGuidesDisabled.set(true);
+    this.activeGuide.set(null);
+    this.currentStepIndex.set(0);
+  }
+
   markAsSeen(key: string): void {
     const seen = new Set(this.readSeenGuides());
     seen.add(key);
@@ -75,6 +84,8 @@ export class HelpGuideService {
 
   resetSeenGuides(): void {
     localStorage.removeItem(SEEN_GUIDES_KEY);
+    localStorage.removeItem(GUIDES_DISABLED_KEY);
+    this.autoGuidesDisabled.set(false);
   }
 
   private cancelPendingAutoOpen(): void {
@@ -95,6 +106,14 @@ export class HelpGuideService {
       return Array.isArray(saved) && saved.every(item => typeof item === 'string') ? saved : [];
     } catch {
       return [];
+    }
+  }
+
+  private readAutoGuidesDisabled(): boolean {
+    try {
+      return localStorage.getItem(GUIDES_DISABLED_KEY) === 'true';
+    } catch {
+      return false;
     }
   }
 }

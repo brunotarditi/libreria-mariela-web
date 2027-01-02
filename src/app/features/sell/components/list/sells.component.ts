@@ -14,6 +14,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 import { TitleComponent } from '@shared/components/title/title.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcrumb/breadcrumb.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { DialogWarningComponent } from '@shared/components/dialog/warning/dialog-warning.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
 
@@ -37,7 +38,8 @@ import { PaymentMethodLabelPipe } from '@shared/pipes/payment-method-label.pipe'
     MatTableModule,
     PaymentMethodLabelPipe,
     TitleComponent,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    PencilLoaderComponent
   ],
   templateUrl: './sells.component.html',
   styleUrls: ['./sells.component.css']

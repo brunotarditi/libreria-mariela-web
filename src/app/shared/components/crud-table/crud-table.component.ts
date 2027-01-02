@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { DialogWarningComponent } from '@shared/components/dialog/warning/dialog-warning.component';
 import { TitleComponent } from '@shared/components/title/title.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { TableColumn } from './crud-table.models';
 import { ROLES } from '@core/constants/constants';
 
@@ -38,7 +39,8 @@ import { ROLES } from '@core/constants/constants';
     MatProgressSpinnerModule,
     MatCheckboxModule,
     MatMenuModule,
-    TitleComponent
+    TitleComponent,
+    PencilLoaderComponent
   ],
   templateUrl: './crud-table.component.html',
   styleUrl: './crud-table.component.css'

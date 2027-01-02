@@ -18,8 +18,7 @@
   <!-- Loading State -->
   @if (isLoadingCatalog()) {
     <div class="catalog-loading">
-      <mat-spinner diameter="42"></mat-spinner>
-      <p>Cargando productos, costos y existencias...</p>
+      <app-pencil-loader size="md" title="Cargando productos, costos y existencias..."></app-pencil-loader>
     </div>
   }
 

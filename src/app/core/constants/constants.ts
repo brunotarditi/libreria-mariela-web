@@ -2,6 +2,8 @@ export const ACCESS_TOKEN = 'Access';
 
 export const SEEN_GUIDES_KEY = 'libreria_seen_guides';
 
+export const GUIDES_DISABLED_KEY = 'libreria_guides_disabled';
+
 export const ROLES = {
     OWNER: 'OWNER',
     ADMIN: 'ADMIN',

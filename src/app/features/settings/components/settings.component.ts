@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { BreadcrumbComponent, BreadcrumbItem } from '@shared/components/breadcrumb/breadcrumb.component';
 import { TitleComponent } from '@shared/components/title/title.component';
+import { PencilLoaderComponent } from '@shared/components/pencil-loader/pencil-loader.component';
 import { SnackBarService } from '@shared/services/snackbar.service';
 import { extractApiError } from '@shared/utils/error.utils';
 import { Settings } from '../models/settings';
@@ -28,7 +29,8 @@ import { SettingsService } from '../services/settings.service';
     MatInputModule,
     MatProgressSpinnerModule,
     BreadcrumbComponent,
-    TitleComponent
+    TitleComponent,
+    PencilLoaderComponent
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css'

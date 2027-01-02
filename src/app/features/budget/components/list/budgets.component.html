@@ -33,8 +33,7 @@
   <!-- Loading State -->
   @if (isLoading()) {
     <div class="loading-container">
-      <mat-spinner diameter="40"></mat-spinner>
-      <p class="loading-text">Cargando presupuestos...</p>
+      <app-pencil-loader size="md" title="Cargando presupuestos..."></app-pencil-loader>
     </div>
   } @else if (filteredBudgets().length === 0) {
     <!-- Empty State -->

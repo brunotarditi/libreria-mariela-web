@@ -36,6 +36,7 @@ export class ProfileComponent {
   private readonly snackBar = inject(SnackBarService);
 
   readonly isDarkMode = this.themeService.isDarkMode;
+  readonly autoGuidesDisabled = this.helpGuideService.autoGuidesDisabled;
   readonly roles = this.authService.roles;
 
   readonly breadcrumbs: BreadcrumbItem[] = [

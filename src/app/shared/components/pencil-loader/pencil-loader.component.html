@@ -1,0 +1,38 @@
+<div class="pencil-loader-wrapper" [class]="'size-' + size()" role="status" aria-live="polite" [attr.aria-label]="title() || ariaLabel()">
+  <div class="pencil-badge" aria-hidden="true">
+    <svg class="pencil-svg" viewBox="0 0 120 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        class="pencil-track"
+        d="M16 56 Q 38 48, 60 56 T 104 56"
+        stroke="currentColor"
+        stroke-opacity="0.16"
+        stroke-width="3.5"
+        stroke-linecap="round"
+      />
+      <path
+        class="pencil-stroke"
+        d="M16 56 Q 38 48, 60 56 T 104 56"
+        stroke="currentColor"
+        stroke-width="3.5"
+        stroke-linecap="round"
+      />
+      <g class="pencil-body">
+        <g transform="translate(16 52) rotate(-38)">
+          <rect x="10" y="-6" width="26" height="12" rx="2" fill="#239BA7" />
+          <rect x="10" y="-2" width="26" height="4" fill="#1b7e88" fill-opacity="0.35" />
+          <rect x="36" y="-6" width="5" height="12" fill="#e2e8f0" />
+          <path d="M41 -6 H45 A3 3 0 0 1 48 -3 V3 A3 3 0 0 1 45 6 H41 Z" fill="#f472b6" />
+          <polygon points="10,-6 10,6 0,0" fill="#fde68a" />
+          <polygon points="3.5,-2.1 3.5,2.1 0,0" fill="#1e293b" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  @if (title()) {
+    <span class="pencil-title">{{ title() }}</span>
+  }
+  @if (subtitle()) {
+    <span class="pencil-subtitle">{{ subtitle() }}</span>
+  }
+</div>
